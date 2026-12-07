@@ -1,6 +1,6 @@
 {
-  "dshVersion": "0.2.2-rc.3",
-  "capturedAt": "2026-11-14",
+  "dshVersion": "0.2.2-rc.5",
+  "capturedAt": "2026-12-07",
   "source": "cordis_inspect_query client/Slots listSubTree",
   "slots": [
     {
@@ -48,10 +48,8 @@
       "purpose": "Optional detail for the Tool call correlated with an approval request.",
       "registration": [],
       "keyDomain": "",
-      "declaredBy": "client-ui-approval",
-      "occupants": [
-        "client-ui-chat ApprovalCommand"
-      ]
+      "declaredBy": null,
+      "occupants": []
     },
     {
       "key": "conversation.chat.assistant-actions",
@@ -78,10 +76,8 @@
         }
       ],
       "keyDomain": "",
-      "declaredBy": "client-ui-chat",
-      "occupants": [
-        "client-ui-message-feedback MessageFeedbackActions id \\'feedback\\'"
-      ]
+      "declaredBy": null,
+      "occupants": []
     },
     {
       "key": "conversation.chat.commandview",
@@ -98,7 +94,7 @@
         }
       ],
       "keyDomain": "open: any string the owner dispatches (no compile-time key set), already taken: team",
-      "declaredBy": "client-ui-chat",
+      "declaredBy": null,
       "occupants": []
     },
     {
@@ -110,10 +106,8 @@
       "purpose": "Ordered Chat rows and local echoes with viewport-bound visibility hooks.",
       "registration": [],
       "keyDomain": "",
-      "declaredBy": "client-ui-chat",
-      "occupants": [
-        "client-ui-chat ChatFlow"
-      ]
+      "declaredBy": null,
+      "occupants": []
     },
     {
       "key": "conversation.chat.markdown.fence",
@@ -152,10 +146,8 @@
       "purpose": "Renderer for one consecutive group of durable message images.",
       "registration": [],
       "keyDomain": "",
-      "declaredBy": "client-ui-chat",
-      "occupants": [
-        "client-ui-attachment MessageImages"
-      ]
+      "declaredBy": null,
+      "occupants": []
     },
     {
       "key": "conversation.chat.node",
@@ -172,28 +164,8 @@
         }
       ],
       "keyDomain": "fixed by the owner's key table { [Kind in ChatNodeKind]: { node: ChatNode<Kind> } }, already taken: assistant-step, command, command-input, compaction, context, manual-compaction, model-retry, question-reply, steering, system-prompt, tool-call, turn-error, turn-max-tokens, turn-process, turn-tail, turn-trigger, unknown, user, workflow-run",
-      "declaredBy": "client-ui-chat",
-      "occupants": [
-        "client-ui-chat UserMessageNodeView key \\'user\\'",
-        "client-ui-chat UserMessageNodeView key \\'steering\\'",
-        "client-ui-chat ContextMessageNodeView key \\'context\\'",
-        "client-ui-chat TurnTriggerNodeView key \\'turn-trigger\\'",
-        "client-ui-chat SystemPromptNodeView key \\'system-prompt\\'",
-        "client-ui-chat AssistantNodeView key \\'assistant-step\\'",
-        "client-ui-chat CommandNodeView key \\'command\\'",
-        "client-ui-chat ManualCompactionNodeView key \\'manual-compaction\\'",
-        "client-ui-chat CompactionNodeView key \\'compaction\\'",
-        "client-ui-chat RetryNodeView key \\'model-retry\\'",
-        "client-ui-chat TurnErrorNodeView key \\'turn-error\\'",
-        "client-ui-chat TurnMaxTokensNodeView key \\'turn-max-tokens\\'",
-        "client-ui-chat TurnProcessNodeView key \\'turn-process\\'",
-        "client-ui-chat TurnTailNodeView key \\'turn-tail\\'",
-        "client-ui-chat UnknownNodeView key \\'unknown\\'",
-        "client-ui-goal GoalCommandInputView key \\'command-input\\'",
-        "client-ui-tool ToolCallTree key \\'tool-call\\'",
-        "client-ui-user-questions QuestionReplyView key \\'question-reply\\'",
-        "client-ui-workflow-run WorkflowRunPanel key \\'workflow-run\\'"
-      ]
+      "declaredBy": null,
+      "occupants": []
     },
     {
       "key": "conversation.chat.reasoning.body",
@@ -204,11 +176,8 @@
       "purpose": "Expanded reasoning body with raw and display-ready text.",
       "registration": [],
       "keyDomain": "",
-      "declaredBy": "client-ui-chat",
-      "occupants": [
-        "client-ui-chat DefaultReasoningBody",
-        "experimental-client-ui-cot-translation TranslationBody"
-      ]
+      "declaredBy": null,
+      "occupants": []
     },
     {
       "key": "conversation.chat.text-interaction",
@@ -253,12 +222,8 @@
         }
       ],
       "keyDomain": "",
-      "declaredBy": "client-ui-chat",
-      "occupants": [
-        "client-ui-deliverables DeliverablesTail id \\'@deepseek-ai/dsh-client-ui-deliverables\\'",
-        "client-ui-plan PlanCards",
-        "client-ui-schedule ScheduleTurnCard id \\'schedule-created\\'"
-      ]
+      "declaredBy": null,
+      "occupants": []
     },
     {
       "key": "conversation.chat.user.before",
@@ -287,10 +252,8 @@
       "purpose": "User-message images, including pending and local-echo previews, independently replaceable from output images.",
       "registration": [],
       "keyDomain": "",
-      "declaredBy": "client-ui-chat",
-      "occupants": [
-        "client-ui-attachment MessageImages"
-      ]
+      "declaredBy": null,
+      "occupants": []
     },
     {
       "key": "conversation.composer",
@@ -307,12 +270,8 @@
         }
       ],
       "keyDomain": "",
-      "declaredBy": "client-ui-conversation",
-      "occupants": [
-        "client-ui-approval ApprovalPanel",
-        "client-ui-subagent SubagentReadOnlyComposer",
-        "client-ui-user-questions QuestionComposer"
-      ]
+      "declaredBy": null,
+      "occupants": []
     },
     {
       "key": "conversation.composer.bar",
@@ -323,10 +282,8 @@
       "purpose": "Resident composer body, including the no-Session inert state; fixed overlays must portal to the document body because the docked composer contains them.",
       "registration": [],
       "keyDomain": "",
-      "declaredBy": "client-ui-conversation",
-      "occupants": [
-        "client-ui-conversation InputBar"
-      ]
+      "declaredBy": null,
+      "occupants": []
     },
     {
       "key": "conversation.composer.dock",
@@ -353,11 +310,8 @@
         }
       ],
       "keyDomain": "",
-      "declaredBy": "client-ui-conversation",
-      "occupants": [
-        "client-ui-chat ActivityPill id \\'activity\\'",
-        "client-ui-chat UsagePill id \\'usage\\'"
-      ]
+      "declaredBy": null,
+      "occupants": []
     },
     {
       "key": "conversation.header",
@@ -368,10 +322,8 @@
       "purpose": "Resident navigation container, including when no Session is selected.",
       "registration": [],
       "keyDomain": "",
-      "declaredBy": "client-ui-conversation",
-      "occupants": [
-        "client-ui-conversation ConversationHeader"
-      ]
+      "declaredBy": null,
+      "occupants": []
     },
     {
       "key": "conversation.header.leading",
@@ -382,7 +334,7 @@
       "purpose": "Global navigation before the Session title, available without a Session.",
       "registration": [],
       "keyDomain": "",
-      "declaredBy": "client-ui-conversation",
+      "declaredBy": null,
       "occupants": []
     },
     {
@@ -394,10 +346,8 @@
       "purpose": "Agent-preset control staged for a New Session.",
       "registration": [],
       "keyDomain": "",
-      "declaredBy": "client-ui-conversation",
-      "occupants": [
-        "client-ui-agent-preset AgentPresetSeat"
-      ]
+      "declaredBy": null,
+      "occupants": []
     },
     {
       "key": "conversation.hero.brand.mark",
@@ -408,7 +358,7 @@
       "purpose": "Brand mark shown before the blank-session headline.",
       "registration": [],
       "keyDomain": "",
-      "declaredBy": "client-ui-conversation",
+      "declaredBy": null,
       "occupants": []
     },
     {
@@ -464,7 +414,7 @@
         }
       ],
       "keyDomain": "",
-      "declaredBy": "client-ui-conversation",
+      "declaredBy": null,
       "occupants": []
     },
     {
@@ -476,10 +426,8 @@
       "purpose": "Workspace picker shown by the blank-session Hero.",
       "registration": [],
       "keyDomain": "",
-      "declaredBy": "client-ui-conversation",
-      "occupants": [
-        "client-ui-workspace WorkspacePicker"
-      ]
+      "declaredBy": null,
+      "occupants": []
     },
     {
       "key": "conversation.hero.workspace.directoryFlow",
@@ -490,11 +438,8 @@
       "purpose": "Directory-flow hole under the conversation empty-state picker (declared by the WorkspacePicker entry).",
       "registration": [],
       "keyDomain": "",
-      "declaredBy": "client-ui-workspace",
-      "occupants": [
-        "client-ui-directory-picker-browse BrowseDirectoryFlow",
-        "client-ui-directory-picker-native NativeDirectoryFlow"
-      ]
+      "declaredBy": null,
+      "occupants": []
     },
     {
       "key": "conversation.input.activity",
@@ -505,10 +450,8 @@
       "purpose": "Compact action after the model selector; it can expand across the toolbar while retaining the editor and submit action, and fixed overlays must portal to the document body because the docked composer contains them.",
       "registration": [],
       "keyDomain": "",
-      "declaredBy": "client-ui-conversation",
-      "occupants": [
-        "experimental-client-ui-voice-input VoiceInput"
-      ]
+      "declaredBy": null,
+      "occupants": []
     },
     {
       "key": "conversation.input.attachments",
@@ -519,10 +462,8 @@
       "purpose": "Optional draft-attachment rail and drop target; fixed overlays must portal to the document body because the docked composer contains them.",
       "registration": [],
       "keyDomain": "",
-      "declaredBy": "client-ui-conversation",
-      "occupants": [
-        "client-ui-attachment ComposerAttachments"
-      ]
+      "declaredBy": null,
+      "occupants": []
     },
     {
       "key": "conversation.input.dock",
@@ -549,13 +490,8 @@
         }
       ],
       "keyDomain": "",
-      "declaredBy": "client-ui-conversation",
-      "occupants": [
-        "client-ui-conversation QueueDock id \\'queue\\'",
-        "client-ui-conversation TodoDock id \\'todo\\'",
-        "client-ui-goal GoalDock id \\'goal\\'",
-        "experimental-client-ui-claude-code-mods Band id \\'claude-code-mods\\'"
-      ]
+      "declaredBy": null,
+      "occupants": []
     },
     {
       "key": "conversation.input.left",
@@ -582,7 +518,7 @@
         }
       ],
       "keyDomain": "",
-      "declaredBy": "client-ui-conversation",
+      "declaredBy": null,
       "occupants": []
     },
     {
@@ -594,10 +530,8 @@
       "purpose": "Model selector inside the composer tool row.",
       "registration": [],
       "keyDomain": "",
-      "declaredBy": "client-ui-conversation",
-      "occupants": [
-        "client-ui-model-selection ModelSelect"
-      ]
+      "declaredBy": null,
+      "occupants": []
     },
     {
       "key": "conversation.input.model.label",
@@ -608,10 +542,8 @@
       "purpose": "Non-interactive inline model label; selection controls remain owner-managed.",
       "registration": [],
       "keyDomain": "",
-      "declaredBy": "client-ui-model-selection",
-      "occupants": [
-        "client-ui-deepseek-model-label-1017 DeepSeekModelLabel"
-      ]
+      "declaredBy": null,
+      "occupants": []
     },
     {
       "key": "conversation.input.model.options",
@@ -666,12 +598,8 @@
         }
       ],
       "keyDomain": "",
-      "declaredBy": "client-ui-conversation",
-      "occupants": [
-        "client-ui-commands PopupSelectView id \\'command-popup\\'",
-        "client-ui-input-trigger MenuView id \\'slash-menu\\'",
-        "client-ui-message-feedback FeedbackDialog id \\'feedback-dialog\\'"
-      ]
+      "declaredBy": null,
+      "occupants": []
     },
     {
       "key": "conversation.input.permission",
@@ -682,10 +610,8 @@
       "purpose": "Current-session permission control inside the composer tool row; fixed overlays must portal to the document body because the docked composer contains them.",
       "registration": [],
       "keyDomain": "",
-      "declaredBy": "client-ui-conversation",
-      "occupants": [
-        "client-ui-permission-presets PermissionSelect"
-      ]
+      "declaredBy": null,
+      "occupants": []
     },
     {
       "key": "conversation.input.plan",
@@ -696,10 +622,8 @@
       "purpose": "Plan control inside the composer tool row; fixed overlays must portal to the document body because the docked composer contains them.",
       "registration": [],
       "keyDomain": "",
-      "declaredBy": "client-ui-conversation",
-      "occupants": [
-        "client-ui-plan PlanChip"
-      ]
+      "declaredBy": null,
+      "occupants": []
     },
     {
       "key": "conversation.input.right",
@@ -726,7 +650,7 @@
         }
       ],
       "keyDomain": "",
-      "declaredBy": "client-ui-conversation",
+      "declaredBy": null,
       "occupants": []
     },
     {
@@ -754,10 +678,8 @@
         }
       ],
       "keyDomain": "",
-      "declaredBy": "client-ui-user-questions",
-      "occupants": [
-        "client-ui-plan PlanReviewOpen"
-      ]
+      "declaredBy": null,
+      "occupants": []
     },
     {
       "key": "conversation.session",
@@ -768,10 +690,8 @@
       "purpose": "Strict per-Session Conversation body.",
       "registration": [],
       "keyDomain": "",
-      "declaredBy": "client-ui-conversation",
-      "occupants": [
-        "client-ui-conversation ConversationSession"
-      ]
+      "declaredBy": null,
+      "occupants": []
     },
     {
       "key": "conversation.session.header",
@@ -782,10 +702,8 @@
       "purpose": "Strict per-Session title, actions, and View navigation.",
       "registration": [],
       "keyDomain": "",
-      "declaredBy": "client-ui-conversation",
-      "occupants": [
-        "client-ui-conversation ConversationSessionHeader"
-      ]
+      "declaredBy": null,
+      "occupants": []
     },
     {
       "key": "conversation.session.header.actions",
@@ -812,13 +730,8 @@
         }
       ],
       "keyDomain": "",
-      "declaredBy": "client-ui-conversation",
-      "occupants": [
-        "client-ui-agent-preset AgentPresetLabel id \\'agent-preset\\'",
-        "client-ui-jobs JobListAction id \\'job-list\\'",
-        "client-ui-subagent SubagentCatalogAction id \\'subagent-catalog\\'",
-        "experimental-client-ui-agent-team TeamAction id \\'agent-team\\'"
-      ]
+      "declaredBy": null,
+      "occupants": []
     },
     {
       "key": "conversation.session.header.actions.subagent.footer",
@@ -857,10 +770,8 @@
       "purpose": "The header's far-right corner, past the utilities' edge and into the header's own padding, for one control.",
       "registration": [],
       "keyDomain": "",
-      "declaredBy": "client-ui-conversation",
-      "occupants": [
-        "client-ui-sidebar-right ExpandButton"
-      ]
+      "declaredBy": null,
+      "occupants": []
     },
     {
       "key": "conversation.session.header.lineage",
@@ -871,10 +782,8 @@
       "purpose": "Optional replacement for one Session breadcrumb title; overlays must portal because the title area clips overflow.",
       "registration": [],
       "keyDomain": "",
-      "declaredBy": "client-ui-conversation",
-      "occupants": [
-        "client-ui-subagent SubagentHeaderLineage"
-      ]
+      "declaredBy": null,
+      "occupants": []
     },
     {
       "key": "conversation.session.header.utilities",
@@ -901,12 +810,8 @@
         }
       ],
       "keyDomain": "",
-      "declaredBy": "client-ui-conversation",
-      "occupants": [
-        "client-ui-open-in-app SessionOpenInAppAction id \\'open-in-app\\'",
-        "client-ui-schedule ScheduleCatalogAction id \\'schedule-catalog\\'",
-        "session-log-export SessionLogDownloadHeaderAction id \\'session-log-download\\'"
-      ]
+      "declaredBy": null,
+      "occupants": []
     },
     {
       "key": "conversation.session.header.views.actions",
@@ -945,10 +850,8 @@
       "purpose": "Renderer for one group of durable record images in the Trajectory ledger.",
       "registration": [],
       "keyDomain": "",
-      "declaredBy": "client-ui-trajectory",
-      "occupants": [
-        "client-ui-attachment MessageImages"
-      ]
+      "declaredBy": null,
+      "occupants": []
     },
     {
       "key": "conversation.user.text.node",
@@ -965,16 +868,8 @@
         }
       ],
       "keyDomain": "fixed by the owner's key table { [Id in UserTextId]: { node: UserTextNode<Id> } }, already taken: command, file, folder, quote, secret, session, skill, text",
-      "declaredBy": "client-ui-conversation",
-      "occupants": [
-        "client-ui-conversation PlainUserText key \\'text\\'",
-        "client-ui-conversation SessionReference key \\'session\\'",
-        "client-ui-goal GoalCommandReference key \\'command\\'",
-        "client-ui-reference FileReference key \\'file\\'",
-        "client-ui-reference FolderReference key \\'folder\\'",
-        "client-ui-secret-mask SecretText key \\'secret\\'",
-        "client-ui-skill SkillReference key \\'skill\\'"
-      ]
+      "declaredBy": null,
+      "occupants": []
     },
     {
       "key": "conversation.view",
@@ -1001,11 +896,8 @@
         }
       ],
       "keyDomain": "",
-      "declaredBy": "client-ui-conversation",
-      "occupants": [
-        "client-ui-chat ChatView id \\'chat\\'",
-        "client-ui-trajectory TrajectoryView id \\'trajectory\\'"
-      ]
+      "declaredBy": null,
+      "occupants": []
     },
     {
       "key": "deliverables.file.actions",
@@ -1032,10 +924,8 @@
         }
       ],
       "keyDomain": "",
-      "declaredBy": "client-ui-deliverables",
-      "occupants": [
-        "client-ui-open-in-app FileRouteAction id \\'open-in-app\\'"
-      ]
+      "declaredBy": null,
+      "occupants": []
     },
     {
       "key": "deliverables.review.file.actions",
@@ -1062,10 +952,8 @@
         }
       ],
       "keyDomain": "",
-      "declaredBy": "client-ui-deliverables",
-      "occupants": [
-        "client-ui-open-in-app FileRouteAction id \\'open-in-app\\'"
-      ]
+      "declaredBy": null,
+      "occupants": []
     },
     {
       "key": "main",
@@ -1082,12 +970,8 @@
         }
       ],
       "keyDomain": "open: any string the owner dispatches (no compile-time key set), already taken: conversation",
-      "declaredBy": "client-ui-layout",
-      "occupants": [
-        "client-ui-conversation ConversationPanel key \\'conversation\\'",
-        "client-ui-plugin-manager PluginManagerPage",
-        "client-ui-schedule TaskManagerPage"
-      ]
+      "declaredBy": null,
+      "occupants": []
     },
     {
       "key": "main.conversation",
@@ -1098,10 +982,8 @@
       "purpose": "Conversation shell beneath its root-scoped main-panel entry.",
       "registration": [],
       "keyDomain": "",
-      "declaredBy": "client-ui-conversation",
-      "occupants": [
-        "client-ui-conversation ConversationRoot"
-      ]
+      "declaredBy": null,
+      "occupants": []
     },
     {
       "key": "plugins.add.actions",
@@ -1128,10 +1010,8 @@
         }
       ],
       "keyDomain": "",
-      "declaredBy": "client-ui-plugin-manager",
-      "occupants": [
-        "client-ui-agent-preset CreatePluginMenuItem id \\'create-plugin\\'"
-      ]
+      "declaredBy": null,
+      "occupants": []
     },
     {
       "key": "plugins.bundle.activation",
@@ -1148,10 +1028,8 @@
         }
       ],
       "keyDomain": "open: any string the owner dispatches (no compile-time key set), already taken: @deepseek-ai/dsh-cua-bundle, @deepseek-ai/dsh-experimental-voice-input-bundle",
-      "declaredBy": "client-ui-plugin-manager",
-      "occupants": [
-        "experimental-client-ui-voice-input VoiceSetupPrompt key \\'@deepseek-ai/dsh-experimental-voice-input-bundle\\'"
-      ]
+      "declaredBy": null,
+      "occupants": []
     },
     {
       "key": "plugins.bundle.config",
@@ -1168,11 +1046,8 @@
         }
       ],
       "keyDomain": "open: any string the owner dispatches (no compile-time key set), already taken: @deepseek-ai/dsh-cua-bundle, @deepseek-ai/dsh-experimental-cot-translation-bundle, @deepseek-ai/dsh-experimental-voice-input-bundle",
-      "declaredBy": "client-ui-plugin-manager",
-      "occupants": [
-        "experimental-client-ui-cot-translation TranslationSettings key \\'@deepseek-ai/dsh-experimental-cot-translation-bundle\\'",
-        "experimental-client-ui-voice-input VoicePreparation key \\'@deepseek-ai/dsh-experimental-voice-input-bundle\\'"
-      ]
+      "declaredBy": null,
+      "occupants": []
     },
     {
       "key": "plugins.detail.actions",
@@ -1199,7 +1074,7 @@
         }
       ],
       "keyDomain": "",
-      "declaredBy": "client-ui-plugin-manager",
+      "declaredBy": null,
       "occupants": []
     },
     {
@@ -1227,7 +1102,7 @@
         }
       ],
       "keyDomain": "",
-      "declaredBy": "client-ui-plugin-manager",
+      "declaredBy": null,
       "occupants": []
     },
     {
@@ -1255,7 +1130,7 @@
         }
       ],
       "keyDomain": "",
-      "declaredBy": "client-ui-plugin-manager",
+      "declaredBy": null,
       "occupants": []
     },
     {
@@ -1283,13 +1158,8 @@
         }
       ],
       "keyDomain": "",
-      "declaredBy": "client-ui-plugin-manager",
-      "occupants": [
-        "client-ui-settings-agent-loop AgentLoopCard id \\'agent-loop\\'",
-        "client-ui-settings-shell ShellCard id \\'shell\\'",
-        "client-ui-settings-subagent SubagentCard id \\'subagent\\'",
-        "client-ui-settings-web-search WebSearchCard id \\'web-search\\'"
-      ]
+      "declaredBy": null,
+      "occupants": []
     },
     {
       "key": "plugins.row.config",
@@ -1306,7 +1176,7 @@
         }
       ],
       "keyDomain": "open: any string the owner dispatches (no compile-time key set), none are taken yet",
-      "declaredBy": "client-ui-plugin-manager",
+      "declaredBy": null,
       "occupants": []
     },
     {
@@ -1334,10 +1204,8 @@
         }
       ],
       "keyDomain": "",
-      "declaredBy": "client-ui-plugin-manager",
-      "occupants": [
-        "client-ui-plugin-market DiscoverSection id \\'discover\\'"
-      ]
+      "declaredBy": null,
+      "occupants": []
     },
     {
       "key": "rightbar",
@@ -1348,10 +1216,8 @@
       "purpose": "The right column: a track the centre makes room for, or nothing.",
       "registration": [],
       "keyDomain": "",
-      "declaredBy": "client-ui-layout",
-      "occupants": [
-        "client-ui-sidebar-right RightbarRoot"
-      ]
+      "declaredBy": null,
+      "occupants": []
     },
     {
       "key": "rightbar.session",
@@ -1362,10 +1228,8 @@
       "purpose": "Session content selected by the root-scoped right Sidebar controller.",
       "registration": [],
       "keyDomain": "",
-      "declaredBy": "client-ui-sidebar-right",
-      "occupants": [
-        "client-ui-sidebar-right RightbarSeat"
-      ]
+      "declaredBy": null,
+      "occupants": []
     },
     {
       "key": "root",
@@ -1377,9 +1241,7 @@
       "registration": [],
       "keyDomain": "",
       "declaredBy": null,
-      "occupants": [
-        "client-ui-layout AppFrame"
-      ]
+      "occupants": []
     },
     {
       "key": "settings.action",
@@ -1406,10 +1268,8 @@
         }
       ],
       "keyDomain": "",
-      "declaredBy": "client-ui-settings-general",
-      "occupants": [
-        "client-ui-settings-general SettingsDocumentAction id \\'open-document\\'"
-      ]
+      "declaredBy": null,
+      "occupants": []
     },
     {
       "key": "settings.close",
@@ -1420,10 +1280,8 @@
       "purpose": "The close button's visually-hidden label text (the button itself — icon, geometry, focus — is shell chrome).",
       "registration": [],
       "keyDomain": "",
-      "declaredBy": "client-ui-settings-general",
-      "occupants": [
-        "client-ui-settings-general CloseLabel"
-      ]
+      "declaredBy": null,
+      "occupants": []
     },
     {
       "key": "settings.general.item",
@@ -1450,21 +1308,8 @@
         }
       ],
       "keyDomain": "",
-      "declaredBy": "client-ui-settings-general",
-      "occupants": [
-        "client-locale LanguageRow id \\'language\\'",
-        "client-ui-chat LinkOpeningRow id \\'link-opening\\'",
-        "client-ui-chat PerformanceUsageRow id \\'performance-usage\\'",
-        "client-ui-chat TranscriptViewRow id \\'transcript-view\\'",
-        "client-ui-conversation EnterBehaviorRow id \\'composer-enter\\'",
-        "client-ui-permission-presets PermissionRow id \\'permission\\'",
-        "client-ui-settings-general DeveloperToolsRow id \\'developer-tools\\'",
-        "client-ui-settings-general CurrentVersionRow id \\'current-version\\'",
-        "client-ui-settings-session-log UploadRow",
-        "client-ui-shortcuts ShortcutsRow id \\'shortcuts\\'",
-        "client-ui-theme AppearanceRow id \\'appearance\\'",
-        "client-ui-theme FontSettingsGroup id \\'font-size\\'"
-      ]
+      "declaredBy": null,
+      "occupants": []
     },
     {
       "key": "settings.header",
@@ -1475,10 +1320,8 @@
       "purpose": "The panel title text seat.",
       "registration": [],
       "keyDomain": "",
-      "declaredBy": "client-ui-settings-general",
-      "occupants": [
-        "client-ui-settings-general HeaderContent"
-      ]
+      "declaredBy": null,
+      "occupants": []
     },
     {
       "key": "settings.launcher",
@@ -1489,10 +1332,8 @@
       "purpose": "Optional sidebar account launcher; opens the shell-owned settings panel.",
       "registration": [],
       "keyDomain": "",
-      "declaredBy": "client-ui-settings-general",
-      "occupants": [
-        "client-ui-settings-account AccountMenu"
-      ]
+      "declaredBy": null,
+      "occupants": []
     },
     {
       "key": "settings.launcher.notifications",
@@ -1531,7 +1372,7 @@
         }
       ],
       "keyDomain": "",
-      "declaredBy": "client-ui-settings-models",
+      "declaredBy": null,
       "occupants": []
     },
     {
@@ -1549,7 +1390,7 @@
         }
       ],
       "keyDomain": "open: any string the owner dispatches (no compile-time key set), none are taken yet",
-      "declaredBy": "client-ui-settings-models",
+      "declaredBy": null,
       "occupants": []
     },
     {
@@ -1561,10 +1402,8 @@
       "purpose": "Optional account login choice before the credential editor.",
       "registration": [],
       "keyDomain": "",
-      "declaredBy": "client-ui-settings-models",
-      "occupants": [
-        "client-ui-settings-account AccountOnboarding"
-      ]
+      "declaredBy": null,
+      "occupants": []
     },
     {
       "key": "settings.onboarding",
@@ -1591,11 +1430,8 @@
         }
       ],
       "keyDomain": "",
-      "declaredBy": "client-ui-settings-general",
-      "occupants": [
-        "client-ui-settings-models WelcomeNotice id \\'welcome-notice\\'",
-        "client-ui-settings-models DeepSeekOnboardingDialog id \\'deepseek-official\\'"
-      ]
+      "declaredBy": null,
+      "occupants": []
     },
     {
       "key": "settings.plugins.tab",
@@ -1622,10 +1458,8 @@
         }
       ],
       "keyDomain": "",
-      "declaredBy": "client-ui-settings-plugins",
-      "occupants": [
-        "client-ui-settings-plugin-inventory PluginInventorySettingsTab id \\'all\\'"
-      ]
+      "declaredBy": null,
+      "occupants": []
     },
     {
       "key": "settings.section",
@@ -1652,14 +1486,8 @@
         }
       ],
       "keyDomain": "",
-      "declaredBy": "client-ui-settings-general",
-      "occupants": [
-        "client-ui-agent-preset AgentPresetSection id \\'agent-presets\\'",
-        "client-ui-settings-account AccountSection id \\'account\\'",
-        "client-ui-settings-general GeneralSection id \\'general\\'",
-        "client-ui-settings-models ModelsSection id \\'models\\'",
-        "client-ui-settings-plugins PluginsSettingsSection id \\'plugins\\'"
-      ]
+      "declaredBy": null,
+      "occupants": []
     },
     {
       "key": "settings.section.icon",
@@ -1698,10 +1526,8 @@
       "purpose": "The sidebar-foot trigger row content: icon + label, supplied as slot content (the accessible name comes from the content — rail state renders the label visually hidden).",
       "registration": [],
       "keyDomain": "",
-      "declaredBy": "client-ui-settings-general",
-      "occupants": [
-        "client-ui-settings-general TriggerContent"
-      ]
+      "declaredBy": null,
+      "occupants": []
     },
     {
       "key": "shell.bottom",
@@ -1712,10 +1538,8 @@
       "purpose": "Full-width bottom content below all three columns.",
       "registration": [],
       "keyDomain": "",
-      "declaredBy": "client-ui-layout",
-      "occupants": [
-        "experimental-inspector InspectorPage"
-      ]
+      "declaredBy": null,
+      "occupants": []
     },
     {
       "key": "shell.leading",
@@ -1726,10 +1550,8 @@
       "purpose": "Window-chrome seat at the frame's top-left, over every main panel.",
       "registration": [],
       "keyDomain": "",
-      "declaredBy": "client-ui-layout",
-      "occupants": [
-        "client-ui-sidebar HeaderLeadingControls"
-      ]
+      "declaredBy": null,
+      "occupants": []
     },
     {
       "key": "shell.overlay",
@@ -1756,20 +1578,8 @@
         }
       ],
       "keyDomain": "",
-      "declaredBy": "client-ui-layout",
-      "occupants": [
-        "client-ui-chat QuotaNoticeHost id \\'chat.quota-notice\\'",
-        "client-ui-plugin-manager PluginRefreshToast id \\'plugin-manager.refresh-toast\\'",
-        "client-ui-schedule ScheduleDeleteToast id \\'schedule.delete-toast\\'",
-        "client-ui-settings-account DesktopOnboardingEntry id \\'desktop-onboarding\\'",
-        "client-ui-settings-account AccountPlatformHost id \\'account.platform-page\\'",
-        "client-ui-settings-general HostReleasePrompt id \\'host-release-change\\'",
-        "client-ui-settings-session-log UploadToast id \\'session-log-upload-toast\\'",
-        "client-ui-shortcuts ShortcutReference id \\'shortcuts\\'",
-        "client-ui-workspace SessionRenameDialog id \\'workspace.session-rename\\'",
-        "client-ui-workspace SessionArchiveConfirmDialog id \\'workspace.session-archive\\'",
-        "client-ui-workspace RowActionToast id \\'workspace.row-toast\\'"
-      ]
+      "declaredBy": null,
+      "occupants": []
     },
     {
       "key": "shell.quota-notice",
@@ -1786,10 +1596,8 @@
         }
       ],
       "keyDomain": "",
-      "declaredBy": "client-ui-chat",
-      "occupants": [
-        "client-ui-settings-account AccountQuotaNotice"
-      ]
+      "declaredBy": null,
+      "occupants": []
     },
     {
       "key": "sidebar",
@@ -1800,10 +1608,8 @@
       "purpose": "The whole left column.",
       "registration": [],
       "keyDomain": "",
-      "declaredBy": "client-ui-layout",
-      "occupants": [
-        "client-ui-sidebar SidebarRoot"
-      ]
+      "declaredBy": null,
+      "occupants": []
     },
     {
       "key": "sidebar.brand.mark",
@@ -1814,10 +1620,8 @@
       "purpose": "Brand mark rendered in the expanded brand row and collapsed rail.",
       "registration": [],
       "keyDomain": "",
-      "declaredBy": "client-ui-sidebar",
-      "occupants": [
-        "client-ui-brand-official OfficialBrandMark"
-      ]
+      "declaredBy": null,
+      "occupants": []
     },
     {
       "key": "sidebar.brand.name",
@@ -1828,10 +1632,8 @@
       "purpose": "Brand name rendered beside the expanded mark.",
       "registration": [],
       "keyDomain": "",
-      "declaredBy": "client-ui-sidebar",
-      "occupants": [
-        "client-ui-brand-official OfficialBrandName"
-      ]
+      "declaredBy": null,
+      "occupants": []
     },
     {
       "key": "sidebar.chat.conversation",
@@ -1842,10 +1644,8 @@
       "purpose": "Session-scoped Conversation occurrence hosted by one Sidebar chat tab.",
       "registration": [],
       "keyDomain": "",
-      "declaredBy": "client-ui-subagent",
-      "occupants": [
-        "client-ui-subagent ConversationSlotPanel"
-      ]
+      "declaredBy": null,
+      "occupants": []
     },
     {
       "key": "sidebar.footer.action",
@@ -1872,10 +1672,8 @@
         }
       ],
       "keyDomain": "",
-      "declaredBy": "client-ui-sidebar",
-      "occupants": [
-        "client-ui-cordis CordisPanel id \\'cordis-panel\\'"
-      ]
+      "declaredBy": null,
+      "occupants": []
     },
     {
       "key": "sidebar.panellist",
@@ -1902,11 +1700,8 @@
         }
       ],
       "keyDomain": "",
-      "declaredBy": "client-ui-sidebar",
-      "occupants": [
-        "client-ui-plugin-manager PluginsPanelIcon",
-        "client-ui-schedule TaskManagerIcon"
-      ]
+      "declaredBy": null,
+      "occupants": []
     },
     {
       "key": "sidebar.panellist.actions",
@@ -1951,19 +1746,8 @@
         }
       ],
       "keyDomain": "open: any string the owner dispatches (no compile-time key set), none are taken yet",
-      "declaredBy": "client-ui-sidebar-right",
-      "occupants": [
-        "client-ui-deliverables ReviewTab",
-        "client-ui-plan PlanPreview",
-        "client-ui-schedule ScheduleTaskTab",
-        "client-ui-sidebar-browser BrowserBody",
-        "client-ui-sidebar-documentpreview TextPreview",
-        "client-ui-sidebar-files FilesBody",
-        "client-ui-sidebar-right GuideBody",
-        "client-ui-sidebar-terminal LazyTerminalBody",
-        "client-ui-subagent SidebarChatTab",
-        "experimental-session-inspector SessionInspectorView"
-      ]
+      "declaredBy": null,
+      "occupants": []
     },
     {
       "key": "sidebar.right.pane.tab.title",
@@ -1980,16 +1764,8 @@
         }
       ],
       "keyDomain": "open: any string the owner dispatches (no compile-time key set), none are taken yet",
-      "declaredBy": "client-ui-sidebar-right",
-      "occupants": [
-        "client-ui-plan PlanTitle",
-        "client-ui-schedule ScheduleTaskTabTitle",
-        "client-ui-sidebar-browser BrowserTitle",
-        "client-ui-sidebar-documentpreview TextTitle",
-        "client-ui-sidebar-files FilesTitle",
-        "client-ui-sidebar-right GuideTitle",
-        "client-ui-sidebar-terminal TerminalTitle"
-      ]
+      "declaredBy": null,
+      "occupants": []
     },
     {
       "key": "sidebar.right.tab.document",
@@ -2006,17 +1782,8 @@
         }
       ],
       "keyDomain": "open: any string the owner dispatches (no compile-time key set), none are taken yet",
-      "declaredBy": "client-ui-sidebar-documentpreview",
-      "occupants": [
-        "client-ui-sidebar-documentpreview CodeBody",
-        "client-ui-sidebar-documentpreview LazyExcelBody",
-        "client-ui-sidebar-documentpreview HtmlBody",
-        "client-ui-sidebar-documentpreview ImageBody",
-        "client-ui-sidebar-documentpreview MarkdownBody",
-        "client-ui-sidebar-documentpreview OfficeBody",
-        "client-ui-sidebar-documentpreview LazyPdfBody",
-        "client-ui-sidebar-documentpreview TextBody"
-      ]
+      "declaredBy": null,
+      "occupants": []
     },
     {
       "key": "sidebar.right.tab.document.action",
@@ -2033,10 +1800,8 @@
         }
       ],
       "keyDomain": "open: any string the owner dispatches (no compile-time key set), none are taken yet",
-      "declaredBy": "client-ui-sidebar-documentpreview",
-      "occupants": [
-        "client-ui-sidebar-documentpreview OfficeFontAction"
-      ]
+      "declaredBy": null,
+      "occupants": []
     },
     {
       "key": "sidebar.right.tab.document.actions",
@@ -2063,10 +1828,8 @@
         }
       ],
       "keyDomain": "",
-      "declaredBy": "client-ui-sidebar-documentpreview",
-      "occupants": [
-        "client-ui-open-in-app OpenPathAction id \\'open-in-app\\'"
-      ]
+      "declaredBy": null,
+      "occupants": []
     },
     {
       "key": "sidebar.right.tab.document.office.pdf",
@@ -2083,10 +1846,8 @@
         }
       ],
       "keyDomain": "open: any string the owner dispatches (no compile-time key set), none are taken yet",
-      "declaredBy": "client-ui-sidebar-documentpreview",
-      "occupants": [
-        "client-ui-sidebar-documentpreview LazyPdfBody"
-      ]
+      "declaredBy": null,
+      "occupants": []
     },
     {
       "key": "sidebar.right.tab.document.unpreviewable",
@@ -2113,10 +1874,8 @@
         }
       ],
       "keyDomain": "",
-      "declaredBy": "client-ui-sidebar-documentpreview",
-      "occupants": [
-        "client-ui-open-in-app OpenPathEmptyAction id \\'open-in-app\\'"
-      ]
+      "declaredBy": null,
+      "occupants": []
     },
     {
       "key": "sidebar.right.tab.files.actions",
@@ -2143,10 +1902,8 @@
         }
       ],
       "keyDomain": "",
-      "declaredBy": "client-ui-sidebar-files",
-      "occupants": [
-        "client-ui-open-in-app OpenInAppAction id \\'open-in-app\\'"
-      ]
+      "declaredBy": null,
+      "occupants": []
     },
     {
       "key": "sidebar.right.tab.guide",
@@ -2163,7 +1920,7 @@
         }
       ],
       "keyDomain": "",
-      "declaredBy": "client-ui-sidebar-right",
+      "declaredBy": null,
       "occupants": []
     },
     {
@@ -2209,10 +1966,8 @@
         }
       ],
       "keyDomain": "open: any string the owner dispatches (no compile-time key set), none are taken yet",
-      "declaredBy": "client-ui-sidebar-right",
-      "occupants": [
-        "client-ui-sidebar-terminal TerminalGuide"
-      ]
+      "declaredBy": null,
+      "occupants": []
     },
     {
       "key": "sidebar.right.tab.menu.item",
@@ -2239,7 +1994,7 @@
         }
       ],
       "keyDomain": "",
-      "declaredBy": "client-ui-sidebar-right",
+      "declaredBy": null,
       "occupants": []
     },
     {
@@ -2295,10 +2050,8 @@
         }
       ],
       "keyDomain": "",
-      "declaredBy": "client-ui-workspace",
-      "occupants": [
-        "client-ui-schedule SessionScheduleHover id \\'schedule-tasks\\'"
-      ]
+      "declaredBy": null,
+      "occupants": []
     },
     {
       "key": "sidebar.session.row.leading",
@@ -2325,10 +2078,8 @@
         }
       ],
       "keyDomain": "",
-      "declaredBy": "client-ui-workspace",
-      "occupants": [
-        "client-ui-schedule SessionScheduleMark id \\'schedule-mark\\'"
-      ]
+      "declaredBy": null,
+      "occupants": []
     },
     {
       "key": "sidebar.session.row.trailing",
@@ -2367,10 +2118,8 @@
       "purpose": "The settings seat at the sidebar foot.",
       "registration": [],
       "keyDomain": "",
-      "declaredBy": "client-ui-sidebar",
-      "occupants": [
-        "client-ui-settings-general SettingsRoot"
-      ]
+      "declaredBy": null,
+      "occupants": []
     },
     {
       "key": "sidebar.toggle.badge",
@@ -2381,10 +2130,8 @@
       "purpose": "Non-interactive notification inside the collapsed sidebar expand button.",
       "registration": [],
       "keyDomain": "",
-      "declaredBy": "client-ui-sidebar",
-      "occupants": [
-        "client-ui-settings-general DesktopUpdateBadge"
-      ]
+      "declaredBy": null,
+      "occupants": []
     },
     {
       "key": "sidebar.workspaces",
@@ -2395,10 +2142,8 @@
       "purpose": "The workspace/session browsing region: section header, search, the grouped/flat session list, and every workspace dialog.",
       "registration": [],
       "keyDomain": "",
-      "declaredBy": "client-ui-sidebar",
-      "occupants": [
-        "client-ui-workspace WorkspaceBrowser"
-      ]
+      "declaredBy": null,
+      "occupants": []
     },
     {
       "key": "sidebar.workspaces.directoryFlow",
@@ -2409,11 +2154,8 @@
       "purpose": "Directory-flow hole under the sidebar browsing region (declared by the WorkspaceBrowser entry).",
       "registration": [],
       "keyDomain": "",
-      "declaredBy": "client-ui-workspace",
-      "occupants": [
-        "client-ui-directory-picker-browse BrowseDirectoryFlow",
-        "client-ui-directory-picker-native NativeDirectoryFlow"
-      ]
+      "declaredBy": null,
+      "occupants": []
     },
     {
       "key": "sidebar.workspaces.session.menu.item",
@@ -2440,14 +2182,8 @@
         }
       ],
       "keyDomain": "",
-      "declaredBy": "client-ui-workspace",
-      "occupants": [
-        "client-ui-workspace PinSessionMenuItem id \\'pin\\'",
-        "client-ui-workspace RenameSessionMenuItem id \\'rename\\'",
-        "client-ui-workspace ForkSessionMenuItem id \\'fork\\'",
-        "client-ui-workspace ArchiveSessionMenuItem id \\'archive\\'",
-        "client-ui-workspace SessionIdMenuItem id \\'session-id\\'"
-      ]
+      "declaredBy": null,
+      "occupants": []
     },
     {
       "key": "sidebar.workspaces.session.row.action",
@@ -2474,11 +2210,8 @@
         }
       ],
       "keyDomain": "",
-      "declaredBy": "client-ui-workspace",
-      "occupants": [
-        "client-ui-workspace ArchiveSessionRowButton id \\'archive\\'",
-        "client-ui-workspace PinSessionRowButton id \\'pin\\'"
-      ]
+      "declaredBy": null,
+      "occupants": []
     },
     {
       "key": "tool.call.images",
@@ -2489,10 +2222,8 @@
       "purpose": "Durable images of a settled image-bearing Tool call, rendered through the attachment presentation plugin.",
       "registration": [],
       "keyDomain": "",
-      "declaredBy": "client-ui-tool",
-      "occupants": [
-        "client-ui-attachment MessageImages"
-      ]
+      "declaredBy": null,
+      "occupants": []
     },
     {
       "key": "tool.call.toolview",
@@ -2509,63 +2240,8 @@
         }
       ],
       "keyDomain": "open: any string the owner dispatches (no compile-time key set), already taken: apply_patch, ask_user_question, bash, cordis_define, cordis_inspect_list, cordis_inspect_query, cordis_inspect_self, cordis_run, cordis_stop, cordis_undefine, create_goal, edit, get_goal, glob, grep, interrupt_agent, job_kill, job_list, job_output, list_agents, list_subagent_models, lsp, office_convert, office_recalculate, office_render, present, propose_action, ralph, read, read_image, schedule_create, schedule_delete, schedule_edit, schedule_list, schedule_update, schedule_view, send_message, session_event_read, session_event_search, session_event_trace, session_search, session_trace, skill, spawn_teammate, subagent, subagent_fork, team_task_create, team_task_get, team_task_list, team_task_update, terminal_close, terminal_list, terminal_open, terminal_read, terminal_signal, todo_write, update_goal, wait_agent, web_fetch, web_search, workflow, write",
-      "declaredBy": "client-ui-tool",
-      "occupants": [
-        "client-ui-deliverables PresentRow key \\'present\\'",
-        "client-ui-skill SkillRow key \\'skill\\'",
-        "client-ui-tool AskQuestionRow key \\'ask_user_question\\'",
-        "client-ui-tool BashRow key \\'bash\\'",
-        "client-ui-tool DetailsRow key \\'create_goal\\'",
-        "client-ui-tool DetailsRow key \\'get_goal\\'",
-        "client-ui-tool DetailsRow key \\'update_goal\\'",
-        "client-ui-tool DetailsRow key \\'schedule_create\\'",
-        "client-ui-tool DetailsRow key \\'schedule_list\\'",
-        "client-ui-tool DetailsRow key \\'schedule_delete\\'",
-        "client-ui-tool DetailsRow key \\'schedule_update\\'",
-        "client-ui-tool DetailsRow key \\'cordis_inspect_list\\'",
-        "client-ui-tool DetailsRow key \\'cordis_inspect_query\\'",
-        "client-ui-tool DetailsRow key \\'cordis_inspect_self\\'",
-        "client-ui-tool DetailsRow key \\'workflow\\'",
-        "client-ui-tool DetailsRow key \\'ralph\\'",
-        "client-ui-tool DetailsRow key \\'session_event_read\\'",
-        "client-ui-tool DetailsRow key \\'session_event_search\\'",
-        "client-ui-tool DetailsRow key \\'session_event_trace\\'",
-        "client-ui-tool DetailsRow key \\'session_search\\'",
-        "client-ui-tool DetailsRow key \\'session_trace\\'",
-        "client-ui-tool DetailsRow key \\'list_subagent_models\\'",
-        "client-ui-tool DetailsRow key \\'subagent\\'",
-        "client-ui-tool DetailsRow key \\'list_agents\\'",
-        "client-ui-tool DetailsRow key \\'send_message\\'",
-        "client-ui-tool DetailsRow key \\'interrupt_agent\\'",
-        "client-ui-tool DetailsRow key \\'job_list\\'",
-        "client-ui-tool DetailsRow key \\'job_output\\'",
-        "client-ui-tool DetailsRow key \\'job_kill\\'",
-        "client-ui-tool DetailsRow key \\'terminal_open\\'",
-        "client-ui-tool DetailsRow key \\'terminal_read\\'",
-        "client-ui-tool DetailsRow key \\'terminal_list\\'",
-        "client-ui-tool DetailsRow key \\'terminal_signal\\'",
-        "client-ui-tool DetailsRow key \\'terminal_close\\'",
-        "client-ui-tool DetailsRow key \\'lsp\\'",
-        "client-ui-tool DetailsRow key \\'spawn_teammate\\'",
-        "client-ui-tool DetailsRow key \\'team_task_create\\'",
-        "client-ui-tool DetailsRow key \\'team_task_get\\'",
-        "client-ui-tool DetailsRow key \\'team_task_update\\'",
-        "client-ui-tool DetailsRow key \\'team_task_list\\'",
-        "client-ui-tool DetailsRow key \\'wait_agent\\'",
-        "client-ui-tool FileMutationRow key \\'edit\\'",
-        "client-ui-tool FileMutationRow key \\'write\\'",
-        "client-ui-tool ReadImageRow key \\'read_image\\'",
-        "client-ui-tool ReadRow key \\'read\\'",
-        "client-ui-tool SearchRow key \\'grep\\'",
-        "client-ui-tool SearchRow key \\'glob\\'",
-        "client-ui-tool TodoRow key \\'todo_write\\'",
-        "client-ui-tool WebRow key \\'web_search\\'",
-        "client-ui-tool WebRow key \\'web_fetch\\'",
-        "client-ui-cordis CordisDefineRow key \\'cordis_define\\'",
-        "client-ui-cordis CordisRunRow key \\'cordis_run\\'",
-        "client-ui-cordis CordisActionRow key \\'cordis_stop\\'",
-        "client-ui-cordis CordisActionRow key \\'cordis_undefine\\'"
-      ]
+      "declaredBy": null,
+      "occupants": []
     },
     {
       "key": "tool.view.cordis",
@@ -2582,7 +2258,7 @@
         }
       ],
       "keyDomain": "fixed by the dynamic Client Guard",
-      "declaredBy": "client-ui-cordis",
+      "declaredBy": null,
       "occupants": []
     },
     {
@@ -2612,20 +2288,8 @@
         }
       ],
       "keyDomain": "fixed by the owner's key table { [K in ToastKind]: ToastNotice<K> }, already taken: archivedNotOpenable, createFailed, defaultWorkspaceFailed, forkRequiresOpen, pinFailed, sessionIdCopied, sessionIdCopyFailed, shortcutForkFailed, unpinFailed",
-      "declaredBy": "client-ui-workspace",
-      "occupants": [
-        "client-ui-workspace ToastEntry<PropsRuntime<\\'workspace.toast\\', \\'sessionIdCopi… key \\'sessionIdCopied\\'",
-        "client-ui-workspace ToastEntry<PropsRuntime<\\'workspace.toast\\', \\'sessionIdCopy… key \\'sessionIdCopyFailed\\'",
-        "client-ui-workspace ToastEntry<PropsRuntime<\\'workspace.toast\\', \\'pinFailed\\'>> key \\'pinFailed\\'",
-        "client-ui-workspace ToastEntry<PropsRuntime<\\'workspace.toast\\', \\'unpinFailed\\'>> key \\'unpinFailed\\'",
-        "client-ui-workspace ToastEntry<PropsRuntime<\\'workspace.toast\\', \\'archivedNotOp… key \\'archivedNotOpenable\\'",
-        "client-ui-workspace ToastEntry<PropsRuntime<\\'workspace.toast\\', \\'defaultWorksp… key \\'defaultWorkspaceFailed\\'",
-        "client-ui-workspace ToastEntry<PropsRuntime<\\'workspace.toast\\', \\'shortcutForkF… key \\'shortcutForkFailed\\'",
-        "client-ui-workspace ToastEntry<PropsRuntime<\\'workspace.toast\\', \\'createFailed\\'>> key \\'createFailed\\'",
-        "client-ui-workspace ToastEntry<PropsRuntime<\\'workspace.toast\\', \\'forkRequiresO… key \\'forkRequiresOpen\\'",
-        "client-ui-workspace ArchiveToastEntry key \\'archived\\'",
-        "client-ui-workspace ArchiveToastEntry key \\'stoppedAndArchived\\'"
-      ]
+      "declaredBy": null,
+      "occupants": []
     }
   ],
   "factories": [

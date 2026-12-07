@@ -1,0 +1,5 @@
+# Generators compare UTF-8 text byte-for-byte on every platform.
+/shared/*.md text eol=lf
+/shared/slots.snapshot.json text eol=lf
+/skills/*/reference/shared/*.md text eol=lf
+/skills/dsh-ui-extension/reference/slots.generated.md text eol=lf

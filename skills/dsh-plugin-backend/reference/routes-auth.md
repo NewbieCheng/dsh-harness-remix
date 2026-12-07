@@ -1,133 +1,43 @@
-# Web 路由与鉴权
+# Host 路由、认证授权与流式响应
 
-> 路由适合：健康检查、本地设置、静态资源、SSE。
-> 选择 RPC 或路由取决于调用方、流式需求和实际宿主契约；类型与 codec 不替代身份认证、操作授权及资源归属检查。参见 [`typert.md`](typert.md)。
+> ✅ 2026-12-07 `host/Service listService {service:"webServer"}` 和 `{service:"connection"}`。发布前按目标部署精查签名、认证和可用载体。`typert` 的历史例子另见 [RPC](typert.md)。
 
-## 1. 注册
+## 1. 选择适合的载体
+
+| 需求 | 契约 |
+|---|---|
+| 标准 Node HTTP 路由 | `webServer.register({kind, path, handler})`；精确优先于最长前缀。重复 `(kind,path)` 会抛错，不抢官方 fallback。 |
+| Host 连接提供的 Fetch 路由 | 当前 `connection.fetch.register(route)` 可注册精确 Fetch 路由（核对 `methods`、`requestBody`、异步 disposer）。是否被目标 carrier/协议转发要实测。 |
+| 类型化请求/流式业务能力 | 核对 Host 注册契约、Client 调用契约与实际部署，不因存在 `connection.rpc` 就推断 Client 暴露相同 API。 |
+
+下面示例只返回无业务数据的认证健康探针；有资源/写操作时必须继续鉴权。
 
 ```js
 export const inject = ['webServer', 'connection']
 
 export function apply(ctx) {
-  const dispose = ctx.webServer.register({
-    kind: 'exact',                       // 'exact' | 'prefix'
-    path: '/api/my-plugin/status',       // 绝对路径，无尾斜杠
-    handler(request, response) { /* 自己管完整响应 */ },
-  })
-  ctx.effect(() => dispose, 'my-plugin: status route')
+  ctx.effect(() => ctx.webServer.register({
+    kind: 'exact',
+    path: '/api/my-plugin/health',
+    handler(request, response) {
+      const rejection = ctx.connection.requestRejection(request)
+      if (rejection !== undefined) return response.writeHead(rejection).end()
+      if (request.method !== 'GET') return response.writeHead(405, { allow: 'GET' }).end()
+      response.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store' })
+      response.end(JSON.stringify({ ok: true }))
+    },
+  }), 'my-plugin: health route')
 }
 ```
 
-| 规则 | 说明 |
-|---|---|
-| 一次一个路由 | 多个路由多次 `register` |
-| 同名 `(kind, path)` 抛错 | 注册前判重，或保证卸载真的跑过 |
-| 顺序无关 | 先 exact，再最长 prefix，最后 fallback |
-| 一个 fallback 座位 | 只有 SPA dist 该占；插件不要抢 |
-| handler 自己持响应 | 可以挂住（SSE），dispose 时连接要能断 |
+## 2. 授权顺序
 
-## 2. 鉴权三层
+1. **适配载体的认证**。浏览器自定义 HTTP 路由使用已核实的 `requestRejection(request)` 执行 Connection 的 Host/Origin/认证检查；需要识别 Peer 时查 `admit(request)` 返回 `{peer}` 或 `{rejection}`。API 与浏览器凭据未必相同，按目标策略决定是否只允 `browserPeer`。
+2. **操作与资源授权**。按 Peer 对该操作授权，再核对业务资源、工作区/会话绑定和读写状态。客户端 `Origin`、带前缀的路径、项目 ID、本机地址和自定义 header 都不是授权凭证。`webServer.readResource` 自身不检查 cookie/Host/Origin，调用方必须先准入。
+3. **业务输入与边界**。校验方法、结构、大小、时间与目标范围；用白名单控制上游地址，不从请求挑任意目标；固定对外错误并携脱敏关联 ID。本机专用写入可额外加 loopback/同源/自定义头等约束，但不要把它们复制给代理或自定义协议场景。不要用允许所有来源来修 CORS。
 
-```js
-function guard(ctx, request, response) {
-  // 第 1 层：Connection 的 Host/Origin/会话校验
-  const rejection = ctx.connection.requestRejection(request)
-  if (rejection !== undefined) { response.writeHead(rejection).end(); return false }
+## 3. 取消、流式与重载
 
-  // 第 2 层（要区分“是不是已认证浏览器”时）：拿 peer 比对
-  const admission = ctx.connection.admit(request)
-  if ('rejection' in admission) { response.writeHead(admission.rejection).end(); return false }
-  if (admission.peer.id !== ctx.connection.browserPeer.id) {
-    response.writeHead(403).end('BROWSER_REQUIRED'); return false
-  }
-
-  // 第 3 层：业务参数（下面 §3 单独讲）
-  return true
-}
-```
-
-> `requestRejection()` 的确切信任检查以当前宿主契约为准；需要识别或授权 Peer 时使用宿主支持的 admission 接口。不要假设所有认证凭据都是浏览器。
-> 把 `headers` 包成对象再传给 `admit` 是错写法：它接受的是 request 本身。
-
-## 3. 本地写操作的四件套
-
-来自 Archive Manager 的实测实现，适用于“只允许本机页面写一个小设置”：
-
-```js
-const TRUSTED_HEADER = 'x-my-plugin-settings'
-
-function isTrustedLocalRequest(request) {
-  const header = (name) => {
-    const value = request.headers?.[name]
-    return Array.isArray(value) ? value[0] : value
-  }
-  if (header(TRUSTED_HEADER) !== '1') return false                       // ① 自定义头：挡跨站表单
-  const remote = (request.socket?.remoteAddress ?? '').toLowerCase().replace(/^\[|\]$/g, '')
-  if (!(remote === '::1' || remote.startsWith('127.') || remote.startsWith('::ffff:127.'))) return false  // ② loopback
-  const site = header('sec-fetch-site')
-  if (site !== undefined && site !== 'same-origin') return false          // ③ 同源
-  const host = header('host')
-  if (!host) return false
-  const origin = header('origin')
-  if (!origin) return true                                                // 同源 GET 可能没有 Origin
-  const url = new URL(origin)
-  return url.host === host && (url.protocol === 'http:' || url.protocol === 'https:')  // ④ Origin==Host
-}
-```
-
-自定义头同时是**CSRF 的开关**：浏览器跨站请求带不了它，除非预检通过。
-
-## 4. 请求体
-
-```js
-function readJsonBody(request, limit = 64 * 1024) {
-  return new Promise((resolve) => {
-    const chunks = []
-    let bytes = 0
-    let invalid = false
-    request.on('data', (chunk) => {
-      bytes += chunk.length
-      if (bytes > limit) { invalid = true; chunks.length = 0; return }
-      if (!invalid) chunks.push(chunk)
-    })
-    request.on('end', () => {
-      if (invalid) { resolve(null); return }
-      try { resolve(JSON.parse(Buffer.concat(chunks).toString('utf8'))) }
-      catch { resolve(null) }
-    })
-    request.on('aborted', () => resolve(null))
-    request.on('error', () => resolve(null))
-  })
-}
-```
-
-## 5. 幂等注册（重载安全）
-
-注册只管理插件自己的路由，保存 disposer 并在卸载时调用；发生冲突应诊断所有者，不反射修改宿主内部表或删除其他插件的路由。
-
-## 6. SSE / 流式
-
-```js
-handler(request, response) {
-  response.writeHead(200, {
-    'content-type': 'text/event-stream',
-    'cache-control': 'no-cache',
-    connection: 'keep-alive',
-  })
-  const timer = setInterval(() => response.write(`data: ${JSON.stringify(tick())}\n\n`), 1000)
-  request.on('close', () => clearInterval(timer))       // 客户端断开必须停
-}
-```
-
-- 不要用长轮询替代 SSE；
-- dispose 时要能主动结束所有挂住的响应，否则 Host 卸载会等连接。
-
-## 7. 反模式
-
-| 反模式 | 原因 |
-|---|---|
-| 只校验 `Origin` | 同源页面也能被 XSS 利用；缺 loopback/自定义头 |
-| 把任意 URL 当上游 | SSRF |
-| 路由里做长任务 | 应交给 jobs/子进程 |
-| 用路由承载权限/凭据 | 注入层不承载安全边界 |
-| 不设 `cache-control: no-store` | 中间层缓存鉴权结果 |
+- 流式准入完成再发响应头。按经过授权的业务地址订阅；丢弃超范围事件，限制积压与连接数量。Node SSE 用响应 `close` 管断开；还要在 Host 停用时主动结束挂住的响应和后台订阅。Fetch/typed streaming 把载体的信号贯穿到实际工作。
+- 注册只管理自己的路由，收 disposer；冲突诊断 owner 而不是移除别人的行。查询可重试；写入是否安全重试要由幂等策略决定。断线重连只恢复读状态，不能自动重发 prompt。
+- 临时 profile 用 mock 验认证拒绝、错误 Peer/资源、坏输入、异常/慢连接、不重复写、关闭/停用释放。上线还要测反向代理、HTTPS/自定义协议及实际其他插件共存。

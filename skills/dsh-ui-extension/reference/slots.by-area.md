@@ -1,7 +1,6 @@
 # 插槽按区域导航
 
-> 只列“会用到”的槽与用法建议；完整 116 项见 [`slots.generated.md`](slots.generated.md)。
-> 标记：**加** = 追加（list/keyed，安全）｜**换** = 单占且默认有 occupant（要显式 priority + 回退）｜**嵌** = 只能由 owner 声明，别注册。
+> 区域导览以 [live 生成表](slots.generated.md) 为证；动手前精查目标槽。**加** = 自有未占 id / owner 派发的未占 key；**换** = 可能遮蔽已有内容，查当前 occupants 并准备回退。左栏搜索与区切换见[专题](sidebar-and-search.md)。
 
 ## 1. 外壳与布局
 
@@ -27,7 +26,7 @@
 |---|---|---|---|
 | `sidebar.brand.mark` / `.name` | 单占 | 换/加 | 品牌图标/名字（无 owner 时注册即生效） |
 | `sidebar.panellist` | 列表 | **加** | 插件导航入口（首选入口位） |
-| `sidebar.panellist.actions` | 列表 | 加 | 入口右侧动作 |
+| `sidebar.panellist.actions` | 列表 | 加 | 面板列表的「更多」菜单，仅有贡献时显示 |
 | `sidebar.footer.action` | 列表 | **加** | 底部动作（全屏工作台入口） |
 | `sidebar.settings` | 单占 | 换 | 设置入口 |
 | `sidebar.toggle.badge` | 单占 | 换 | 折叠按钮角标 |
@@ -36,7 +35,7 @@
 | `sidebar.workspaces.session.row.action` | 列表 | 加 | 会话行悬停动作 |
 | `sidebar.workspaces.session.menu.item` | 列表 | 加 | 会话行菜单项 |
 | `sidebar.session.row.leading` / `.trailing` / `.hover` | 列表 | 加 | 会话行首/尾/悬停区 |
-| `sidebar.session.action` | 包裹 | 加 | 包住会话行动作区（hoc） |
+| `sidebar.session.action` | 包裹 | 加 | 只包裹新会话行的内部按钮，保留 owner children 与创建权限 |
 
 ## 3. 输入区（用户最常改）
 
@@ -112,7 +111,7 @@
 | `plugins.detail.actions` / `.badge` | 列表 | 加 | 详情页动作/标签 |
 | `plugins.bundle.config` | 键控 | 加（自己的包名） | Bundle 详情页配置区 |
 | `plugins.bundle.activation` | 键控 | 加 | 启用后的引导 |
-| `plugins.row.config` | 键控 | 加 | 单行配置入口 |
+| `plugins.row.config` | 键控 | 加 | `<包名>#<patch 行 id>`，区分 summary 与 page；精查 owner `form` |
 
 ## 8. 右栏 / 文件
 
@@ -139,4 +138,4 @@
 
 ---
 
-**判断口诀**：`列表/键控` 放心加；`单占` 先看表格“建议”列；写“别碰/嵌”的，换思路比硬上便宜。
+**判断口诀**：先看 owner 派发与 occupants，再谈追加。固定 key 表不接受自创业务类型；`single` 也可能空着，不凭快照宣称当前是替换。

@@ -2,17 +2,16 @@
 
 > 两套可直接安装的 DSH skill：**改界面** 和 **写后端**。
 > 不绑定具体插件；给任何在 DSH 上做扩展的人或 AI 用。
-> 基线：**DSH 0.2.2-rc.3** / 116 个客户端插槽 / 105 个 Host 服务（见 [`COMPAT.md`](COMPAT.md)）。
+> 最近采集：DSH CLI **0.2.2-rc.5** 与当前 GUI 的 live inspect；数量及区域见[生成表](skills/dsh-ui-extension/reference/slots.generated.md)，证据边界见[兼容记录](COMPAT.md)。
 >
-> 新增案例：[`docs/CASE-drop-refused.md`](docs/CASE-drop-refused.md) —— 文件拖不进窗口时，
-> 先证明事件到了哪一层（Windows UIPI、iframe `sandbox`、探针纪律）。
+> 从 [OpenFilm 工作台案例](docs/CASE-openfilm-workbench.md) 学习嵌入与沉浸、工作区搜索、账号/齿轮/诊断和双设置入口。文件拖放问题见[拖放分层排查](docs/CASE-drop-refused.md)。
 
 ## 两套 skill
 
 | skill | 覆盖 | 什么时候用 |
 |---|---|---|
 | [`dsh-ui-extension`](skills/dsh-ui-extension/SKILL.md) | 插槽选择、元素能力地图、替换与回退、DOM 兜底、主题 token、客户端构建 | “把 DSH 某个位置换成我的组件”“加按钮/面板/设置页”“改主题”“嵌进我的壳” |
-| [`dsh-plugin-backend`](skills/dsh-plugin-backend/SKILL.md) | bundle/profile、生命周期、Host 服务、认证授权、RPC、存储、原生会话同步、预设隔离与 ACP 边车 | “给插件加后端”“接自己的服务/模型”“存插件数据”“发成可安装包” |
+| [`dsh-plugin-backend`](skills/dsh-plugin-backend/SKILL.md) | bundle/profile、生命周期、Host 服务、认证授权、RPC、设置与存储、原生会话、跨版本公用契约与关联日志 | “给插件加后端”“接自己的服务/模型”“存插件数据”“发成可安装包” |
 
 两者共享一份 `shared/`（inspect 用法、冲突矩阵、验收），由脚本生成到各自 `reference/shared/`，保证单独安装也自足。
 
@@ -23,7 +22,7 @@ v1 的两份 SKILL.md 心法不错，但事实层建立在旧快照上：
 | 问题 | 证据 | v2 做法 |
 |---|---|---|
 | 只装了 SKILL.md，`reference/` 全是死链 | 安装器只 `copyFileSync` | 安装器递归复制整目录 |
-| 说“77 个插槽” | 真机 **116** + 13 Factory | 生成器从 live inspect 产出全表 |
+| 手写插槽总数 | 历史目录与 live 拓扑不一致 | 生成器从 live inspect 产出全表 |
 | 把单占槽标成“多” | `conversation.input.model` 等实为 single，注册即抛错 | 表里带 `类型/替换风险`，规则写死 |
 | 把 Factory 当槽 | `conversation.content`/`user.text`/`approval.card` | 生成表单列 Factory，禁止注册 |
 | 用哈希类名做选择器 | 构建是 `[hash]_[local]` | 改用 `data-*` / `[class*="_local"]` / 结构指纹 |
@@ -37,7 +36,7 @@ node scripts/install-skills.mjs --force                 # 暂存校验，备份�
 node scripts/install-skills.mjs --force --remove-legacy  # 同时删掉旧名字（dsh-ui-remix / dsh-backend-bridge）
 ```
 
-装到 `$DSH_HOME/skills/<name>/`（默认 `~/.dsh/skills`）。DSH 会 watch 这个目录，下一次 catalog 就能看到。
+装到 `$DSH_HOME/skills/<name>/`（默认 `~/.dsh/skills`）。安装器复制完整目录，原版备份在 `$DSH_HOME/skill-backups/`。在下一次技能目录读取时确认两项可用；当前已注入对话的旧文本不会被追溯替换。
 
 ## 维护
 

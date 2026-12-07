@@ -1,5 +1,5 @@
 /**
- * Client half: two additive seats, no imports beyond React.
+ * Client half: a panel pair and two additive seats, no imports beyond React.
  *
  * Rules this file demonstrates:
  * - `inject: ['slots']` — without it the seat is withheld;
@@ -16,9 +16,23 @@ export const inject = ['slots']
 
 const BUTTON = 'dsh-hello-ui.hello'
 const SECTION = 'dsh-hello-ui'
+const PANEL = 'dsh-hello-ui.workbench'
 
 export function apply(ctx) {
-  const disposeButton = ctx.slots.inject('conversation.input.right', () =>
+  // Register the panel before offering an entry for it. The sidebar owner
+  // handles selection, keyboard interaction, the label, and row geometry.
+  ctx.effect(() => ctx.slots.inject('main', () => ctx.slots.register(
+    { name: 'main', key: PANEL },
+    () => h('section', { 'aria-label': 'Hello Workbench', style: { padding: 16 } }, 'Your workbench is open.'),
+  )), 'hello-ui: panel')
+  ctx.effect(() => ctx.slots.inject('sidebar.panellist', () => ctx.slots.register(
+    { name: 'sidebar.panellist', id: PANEL, order: 90, label: () => 'Hello Workbench' },
+    ({ size }) => h('svg', { width: size, height: size, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', 'aria-hidden': true },
+      h('rect', { x: 3, y: 4, width: 18, height: 16, rx: 2, strokeWidth: 1.6 }),
+      h('path', { d: 'M3 9h18M9 9v11', strokeWidth: 1.6 })),
+  )), 'hello-ui: navigation')
+
+  ctx.effect(() => ctx.slots.inject('conversation.input.right', () =>
     ctx.slots.register(
       {
         name: 'conversation.input.right',
@@ -47,9 +61,9 @@ export function apply(ctx) {
           'Hi',
         ),
     ),
-  )
+  ), 'hello-ui: composer action')
 
-  const disposeSection = ctx.slots.inject('settings.section', () =>
+  ctx.effect(() => ctx.slots.inject('settings.section', () =>
     ctx.slots.register(
       {
         name: 'settings.section',
@@ -64,6 +78,5 @@ export function apply(ctx) {
           'Hello from a DSH plugin. Replace this section with your own settings UI.',
         ),
     ),
-  )
-  return () => { disposeSection(); disposeButton() }
+  ), 'hello-ui: settings')
 }

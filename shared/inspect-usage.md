@@ -1,7 +1,7 @@
 # 用 inspect 读真机，而不是背文档
 
 > 这条规范排第一，因为其余所有规范都会随 DSH 版本变化。
-> 本机实测过的事故：源码快照是 0.2.1-rc.2（100 槽、4 种基数），运行中的桌面端是 **0.2.2-rc.3（116 槽、5 种基数，多了 `hoc`）**。只看源码会漏掉整整一类扩展点。
+> 源码快照和当前 GUI 的 profile 可能不同。只看旧源码可能漏掉扩展点，看到 live 声明也不等于已验交互。
 
 ## 1. 先发现当前可用 provider
 
@@ -14,7 +14,7 @@
 | client | `Theme` | `listTokens` | 主题 token 名、是否必须亮暗两套 |
 | client | `Service` | `listService` | 客户端服务签名（`slots`、`modules`、`locale`…） |
 | client | `Builtin` | `listBuiltins` | 动态包能用的纯 JS 符号 |
-| host | `Service` | `listService` | 105 个 Host 服务的精确签名 |
+| host | `Service` | `listService` | 不传 service 得当前目录；精查 `service` 得签名与类型 |
 | host | `Event` | `listEvents` | 事件名与监听签名（含 waterfall/emit 模式） |
 | host | `Config` | `listConfigs` | 当前 profile 里每个插件行的 Config JSON Schema |
 | host | `Tool` | `listTools` | 当前 agent 可见工具（含动态注册） |
@@ -33,14 +33,14 @@
 cordis_inspect_query { platform:"client", provider:"Slots", method:"listSubTree", input:{ root:"conversation.input.right" } }
 ```
 
-读三个字段就够决策：
+读 `selected` 的 scope、声明者、owner props、occupants 和 catalog；全树的 `keyDomain` 说明不是当前 occupants 列表。判断：
 
 | 字段 | 决策 |
 |---|---|
 | `kind: "list"` | 可以加，必须给 `id` |
 | `kind: "single"` + 无 occupant | 可以注册（不必给 id） |
 | `kind: "single"` + 有 occupant | **这是替换**：要么不做，要么显式 `priority` 更小 + 提供回退 |
-| `keyDomain.already taken` | keyed 槽只能用自己的 key，不能抢已占的 |
+| `kind: "keyed"` | key 必须由 owner 实际派发；核对 `keyDomain`、`allowedKeys`（如有）和实时 occupants |
 
 ### 3.2 确认一个服务方法
 

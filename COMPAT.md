@@ -3,7 +3,14 @@
 > 本仓库的每条断言都必须有来源。这里记录**在哪个版本上、用什么方式**验证过。
 > 升级 DSH 后按 [`skills/dsh-ui-extension/reference/compat.md`](skills/dsh-ui-extension/reference/compat.md) 的流程重跑。
 
-## 1. 基线
+## 1. 当前采集：2026-12-07
+
+- ✅ CLI `dsh --version`：**0.2.2-rc.5**。客户端证据来自当前 GUI 对应的 `client/Slots listSubTree`，不以 CLI 单独证明桌面二进制版本。完整快照见[生成表](skills/dsh-ui-extension/reference/slots.generated.md)。与上一版存档比较，slot/Factory 名和 kind/scope 未变；本轮未混入旧源码 catalog，owner 列用现场拓扑的父节点表示，具体注册者查详情。
+- ✅ 用 `sidebar`/`sidebar.panellist`/`main`/`settings.launcher`/`plugins.bundle.config`/`plugins.row.config` 精查：工作区标题/搜索未公开独立子槽，面板 id/key 匹配，launcher 单占且现场有多个优先级，两个插件配置位 key 不同。用 `client/Service` 精查 `layout`，用 `client/Theme` 确认语义 token；不要硬编码激活插件的占位。
+- ✅ Host 精查 `sessionController`、`settings`、`connection`、`webServer`，另查 `settings/document-updated` 通知及 No996 Editor 的 Config 目录项。未重用旧服务数量；签名按具体 capability 查。
+- ⛔ 这次是技能验收和运行时发现，不是 OpenFilm 候选产品发布/交互验收。外部 iframe、Desktop 协议和客户环境的交互，必须按[工作台流程](skills/dsh-ui-extension/reference/workbench-integration.md)单独验证。
+
+### 旧证据（历史，不作当前基线）
 
 | 项 | 值 | 采集方式 | 日期 |
 |---|---|---|---|

@@ -34,6 +34,11 @@ test('slot generator refuses empty and incomplete live trees', () => {
       const result = run(dir, 'scripts/extract-slots.mjs', '--from-inspect', 'tree.json')
       assert.notEqual(result.status, 0)
     }
+    const root = { type: 'slot', name: 'root', kind: 'single', scope: 'root', children: [] }
+    writeFileSync(join(dir, 'tree.json'), JSON.stringify({ data: { requestedRoot: { name: 'root' }, trees: [root] } }))
+    const filtered = run(dir, 'scripts/extract-slots.mjs', '--from-inspect', 'tree.json')
+    assert.notEqual(filtered.status, 0)
+    assert.match(filtered.stderr, /full inspect tree/)
     assert.equal(run(dir, 'scripts/extract-slots.mjs', '--check').status, 0)
   } finally { rmSync(dir, { recursive: true, force: true }) }
 })

@@ -3,14 +3,15 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Minimal DSH UI plugin: one input-row button and one settings section.",
-  "main": "lib/index.js",
+  "description": "Minimal DSH UI plugin: a main panel, a composer button and a settings section.",
+  "main": "src/index.js",
   "exports": {
-    ".": "./lib/index.js",
+    ".": "./src/index.js",
     "./client": "./lib/client.js"
   },
   "files": [
     "lib",
+    "src/index.js",
     "cordis.patch.yml",
     "README.md"
   ],

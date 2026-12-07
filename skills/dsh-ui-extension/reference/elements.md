@@ -7,7 +7,7 @@
 
 ```text
 元素 ──> 有槽？（查 slots.generated.md）
-          ├─ 有，list/keyed ──> 追加，安全
+          ├─ 有，list/keyed ──> 自有 id/key，确认 owner 会派发且未占用，再追加
           ├─ 有，single 无 occupant ──> 直接注册
           ├─ 有，single 有 occupant ──> 替换：显式 priority + 回退开关 + 已移除声明
           └─ 无 ──> 有官方服务/事件？（查 host Service/Event inspect）
@@ -24,7 +24,7 @@
 | 主区面板 | `ui-layout` + `ui-conversation` | `main`（键控） | 加新 key 安全 | 新 key + `sidebar.panellist` 入口 | 面板打开时会话不可见（main 单选） |
 | 会话本体 | `ui-conversation` | 无独立可导出组件 | **不可搬迁** | 留洞（右侧露出）或整壳 iframe | 没有“聊天组件”可嵌到别处 |
 | 右栏 | `ui-sidebar-right` | `rightbar` / `rightbar.session` | 可 | 用 `sidebar.right.pane.tab` 加标签 | 右栏宽度与拖拽由宿主管 |
-| 壳内浮层 | `ui-layout` | `shell.overlay`（列表） | — | **首选**：常驻面板/toast/拖拽层 | 祖先有 `overflow`，`fixed` 浮层要 portal |
+| 壳内浮层 | `ui-layout` | `shell.overlay`（列表） | — | 常驻工作台或壳级浮层；普通工作台放 `main` | 位于列滚动容器外；焦点、层级和 portal 仍须实测 |
 | 底部条 / 桌面标题栏 | `ui-layout` | `shell.bottom` / `shell.leading` | 可 | 单占注册 | 标题栏需 `-webkit-app-region: drag`，否则拖不动窗口 |
 
 ## 3. 侧栏
@@ -34,7 +34,7 @@
 | 品牌图标/名字 | `ui-sidebar` | `sidebar.brand.mark` / `.name` | 直接换（无 owner 时注册即生效） | 尺寸按 42px 行高/36px rail 调 |
 | 插件导航入口 | `ui-sidebar` | `sidebar.panellist` + `.actions` | 加 | 入口 id 要与 `main` 的 key 对应 |
 | 底部动作 | `ui-sidebar` | `sidebar.footer.action` | 加 | 与设置按钮同排，注意宽度 |
-| **“工作区”标题行** | `ui-workspace` | 无子槽（整块是 `sidebar.workspaces`） | ① 换整块（要复刻搜索/筛选/新建）② 或 **跑到标题位置做 DOM 增强** | 标题文本会随分组切换“工作区/会话”；类名是哈希 |
+| **工作区标题、搜索按钮/输入框与区切换** | `ui-workspace` | 未见独立槽；归 `sidebar.workspaces` | 原生保留，插件区放自己的控件；见[侧栏和搜索](sidebar-and-search.md) | 整块替换拿走原生分组、搜索及对话框；同位 DOM 适配是受限例外 |
 | 工作区列表 | `ui-workspace` | `sidebar.workspaces.session.row.*`、`session.menu.item` | 加行内动作/菜单项 | 行是虚拟列表，DOM 会被复用 |
 | 新建工作区目录流 | `ui-workspace` | `sidebar.workspaces.directoryFlow` | 替换该子槽 | 替换后要自己处理选择/取消/错误 |
 | 会话行悬停 | `ui-workspace` | `sidebar.session.row.hover` / `.leading` / `.trailing` | 加 | 悬停区高度受限，别放浮层 |

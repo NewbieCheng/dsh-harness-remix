@@ -14,7 +14,7 @@ Host 进程内需要真实 DSH 会话且宿主提供匹配能力时，可注入 
 2. 已有绑定先核实归属和可恢复性；不存在、损坏或暂不可用时区分原因，提示用户，不静默创建替代会话。并发创建同一业务对话要串行化；只持久化插件自有绑定，原生会话及其索引由 DSH 管理。
 3. 根据已核实的 `create({workspaceId?, cwd?, agentPreset?})` 选择工作区及预设；确认真实返回的 sessionId 和工作目录，预设变更不自动迁移已有会话。
 4. 根据运行中签名调用 `follow({address:{kind:'session',sessionId}, assistantStream:true}, signal)`，处理 snapshot、持久 event、可选 assistant-stream。`prompt({requestId,sessionId,mode,content}, signal)` 的 accepted 只表示已接收，不表示回合完成。请求标识按实际宿主约定生成并处理重复提交。
-5. snapshot 是起点；持久事件按序列维护权威状态，assistant-stream 的 attempt/index 是临时显示。最终持久事件提交时对同一 attempt 收口，不能把流片段再附加一次。重连需按运行时契约重新建立基线及分页，不能凭空假设 `follow` 有恢复游标参数；对缺口、重叠、未知事件和截断数据明确处理。
+5. snapshot 是起点；持久事件按序列维护权威状态，assistant-stream 的 attempt/index 是临时显示。✅ 0.2.2-rc.5 的 `SessionAssistantStreamFrame` 把 `end.outcome` 区分为 `committed`（关联持久 `seq`）或 `abandoned`。对同一 attempt 收口，不再附加 delta。重连按实际契约重新建立基线及分页：本次精查的 `SessionFollowRequest` 没有裸 `cursor` 字段，不能把方法概述当类型；对缺口、重叠、未知事件、截断数据单独处理。
 6. `cancel({sessionId})` 请求取消活动回合，不等于订阅断开；AbortSignal 用于订阅或请求生命周期，终态以宿主实际事件和状态为准。卸载清理订阅、计时器、监听器和 in-flight 资源。
 7. `modelCatalog`/`selectModel` 与 `projections` 的参数和信号以 inspect 为准；模型不可用必须报告，不能假装切换成功。
 

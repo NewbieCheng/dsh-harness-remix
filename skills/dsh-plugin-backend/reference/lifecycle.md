@@ -114,7 +114,7 @@ export function apply(ctx, config) { /* config 已校验、已填默认 */ }
 
 - 卸载 fiber：所有 effect 清理逆序执行；路由、定时器、子进程都该消失；
 - 重载判据不是“日志里有 host-start”，而是你的清理真的跑过；
-- 开发期改 Host 源码：先 `touch` 被 import 的模块，再重载（加载器只重估 mtime 变了的模块）；
+- 开发期改 Host 源码：按目标部署重载，核对实际已加载模块；命中缓存或管理器要求重启时先保存工作，再完整重启和复验。不要把 `touch` 当通用刷新契约；
 - 插件**不是热加载**：管理器返回 `restart-required` 时如实报告。
 
 ## 7. 反模式

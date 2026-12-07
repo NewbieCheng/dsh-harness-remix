@@ -83,7 +83,9 @@ function readCatalog(file) {
 }
 
 function walk(node, parent, slots, factories, catalog) {
-  if (node === null || typeof node !== 'object') return
+  if (node === null || typeof node !== 'object' || !node.name || !Array.isArray(node.children)) {
+    throw new Error('inspect tree contains an incomplete node')
+  }
   if (node.type === 'factory') {
     factories.add(node.name)
     for (const child of node.children ?? []) walk(child, node.name, slots, factories, catalog)
@@ -145,17 +147,17 @@ function render(snapshot) {
   lines.push('')
   lines.push('| 列 | 含义 | 使用时必须知道的事 |')
   lines.push('|---|---|---|')
-  lines.push('| 类型 | 单占/列表/键控/竞选/包裹 | 列表才可“加”；单占注册前先确认能否替换 |')
-  lines.push('| 作用域 | root / session / session-maybe | session 槽只在有会话时存在 |')
+  lines.push('| 类型 | 单占/列表/键控/竞选/包裹 | 列表用未占 id；键控须由 owner 派发对应 key |')
+  lines.push('| 作用域 | root / session / session-maybe | 会话绑定与 owner 是否挂载是不同条件 |')
   lines.push('| 替换风险 | 可加 / 替换 / 包裹 | 替换风险依实际占位和注册语义判断；列表重用已有 id 也可能替换 |')
   lines.push('| 声明者 | 谁挂了才存在（`父：` 表示由该父槽的 entry 声明，包名待采集） | 声明者没挂载时注册会抛错，要用 `ctx.slots.inject` 等 |')
   lines.push('')
-  lines.push('注意：`替换` 是**该槽的最坏情况**。单占槽若当前无人注册（例如 `sidebar.brand.mark`），直接注册就生效，不构成替换；')
+  lines.push('注意：`替换` 是槽目录的风险说明，不是实际占位名单。空闲的单占槽直接注册不构成替换；')
   lines.push('动手前用 `Slots.listSubTree { root: "<key>" }` 看它的 occupants，再决定是否需要显式 `priority`。')
   lines.push('')
   lines.push('“用途”一列保留宿主原文（英文），避免二次翻译改变语义；决策看前三列即可。')
   lines.push('')
-  lines.push('注册选项：单占无 `id`；列表要 `id`（可选 `order`/`label`）；键控要 `key`；竞选要 `select`。')
+  lines.push('注册选项：单占无 `id`；列表要 `id`（可选 `order`/`label`）；键控要 `key`；竞选要 `select`；包裹要 `id` 并保留 owner 的 children。')
   lines.push('`priority` 只有“明确替换”时才写：数值越小越优先，同优先级重复注册直接抛错。')
   lines.push('')
   lines.push('## 全表')
@@ -183,6 +185,7 @@ function render(snapshot) {
 }
 
 function collect(raw, catalog) {
+  if (raw?.data?.requestedRoot || raw?.data?.selected) throw new Error('use the full inspect tree without an input.root filter')
   if (!Array.isArray(raw?.data?.trees) || raw.data.trees.length === 0) throw new Error('inspect tree is missing or empty')
   const slots = new Map()
   const factories = new Set()

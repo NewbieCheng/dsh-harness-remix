@@ -1,63 +1,19 @@
-# 主题与样式
+# 主题与样式：跟随语义，不跨容器覆盖
 
-> 目标：让插件在亮/暗、桌面/浏览器、任何宿主语言下“看起来是原生的”。
-> 做法只有一句话：**只用语义 token，不写颜色字面量，不做全局选择器。**
+> ✅ token 名称来自 2026-12-07 `client/Theme listTokens`。先查目标 GUI；这个 provider 不是全量计算样式目录，页面里偶然存在的变量不是承诺。
 
-## 1. 主题 token（实测 14 个语义别名）
+| 用途 | 已核实 token |
+|---|---|
+| 底色与层级 | `--dsw-alias-bg-base`、`--dsw-alias-bg-layer-1`、`--dsw-alias-bg-layer-2`、`--dsw-alias-bg-overlay` |
+| 描边 | `--dsw-alias-border-l1`、`--dsw-alias-border-l2` |
+| 正文与强调 | `--dsw-alias-label-primary`、`--dsw-alias-label-secondary`、`--dsw-alias-brand-primary` |
+| 状态 | `--dsw-alias-state-error-primary`、`--dsw-alias-state-success-primary`、`--dsw-alias-state-warn-primary`、`--dsw-alias-state-idle-primary` |
+| 宿主侧栏对应表面 | `--dsw-specific-sidebar-fill`；功能包不重定义宿主变量 |
 
-| token | 用途 | 必须亮暗两套 |
-|---|---|---|
-| `--dsw-alias-bg-base` | 应用底色 | 是 |
-| `--dsw-alias-bg-layer-1` | 抬升面（卡片） | 是 |
-| `--dsw-alias-bg-layer-2` | 嵌套面 | 是 |
-| `--dsw-alias-bg-overlay` | 浮层/弹层底 | 是 |
-| `--dsw-alias-border-l1` / `-l2` | 细/稍强描边 | 是 |
-| `--dsw-alias-brand-primary` | 品牌强调 | 是 |
-| `--dsw-alias-label-primary` / `-secondary` | 主/次文字 | 是 |
-| `--dsw-alias-state-error-primary` / `-success-primary` / `-warn-primary` / `-idle-primary` | 状态色 | 是 |
-| `--dsw-specific-sidebar-fill` | 侧栏/标题栏底 | 是 |
+- 常规插件用组件/CSS Modules 或自有容器属性作用域，亮暗切换由宿主 token 驱动。需要品牌固定色时只在自有标记上使用，检查对比度和状态可读性；别用颜色代替文案。
+- 静态 bundle 的 CSS 必须有明确加载方式；单独产出 CSS 不保证宿主加载。若插入 `<style>`，检查 CSP，在 Client effect 装载且卸载删除，仅允许构建时可信、限定范围的样式。动态 Client 查 `Builtin` 真实符号再采用对应样式机制。
+- 全局换肤与某个功能组件是两种产品。插件内主题覆盖放自己的容器，不改 `:root` 或官方类；若确实开发主题贡献，先查官方契约，用户显式启用并有恢复默认。
+- 浮层要检查祖先裁切和 stacking context。`shell.overlay` 的用途是壳内浮层，但没有通用 z-index 保证；dialog/popover 会参与 top layer。不要承诺某个数值总盖住/不盖住官方弹窗，实测拖动、焦点、Escape 和全屏退出。
+- iframe 不继承父页面变量：子页用自己的 token 映射，父子只同步验证过的主题枚举或精简白名单，不传任意 CSS。
 
-另有 `--dsw-elevation-panel` / `-prominent` / `-soft`（投影）与排版变量。**权威清单用实时查询**：
-
-```text
-cordis_inspect_query { platform:"client", provider:"Theme", method:"listTokens" }
-```
-
-## 2. 五条样式规则
-
-1. **不写字面量**：`#fff`、`rgb(20 20 20)`、`hsl(...)` 一律换成 token；必须固定色时按 `[data-theme="dark"]` 各给一份。
-2. **不做全局选择器**：所有规则挂在容器上，如 `[data-my-plugin] .row`；禁止裸 `button`、`div > *`。
-3. **不重定义 token**：主题归 `ui-theme`；功能包只消费。
-4. **高层表面**：`border: 0` + 投影（`--dsw-elevation-panel`）；中性描边一律 `0.5px`，不要和投影叠用。
-5. **菜单/弹层用官方原语**：能用 `ui-primitives` 的 `Menu`/`Modal`/`Tooltip` 就不要自己搭；自定义内容用 `MenuSurface` 包裹，材质由主题决定。
-
-## 3. 圆角与尺寸
-
-- 圆角继承全局超椭圆平滑；正圆/胶囊（`50%`、`100%`）必须配对 `corner-shape: round`。
-- 侧栏行高 42px（展开）/ 36px（rail）；输入工具行控件约 24–28px；设置卡片内边距与官方一致。
-- 字号与行高成对使用；优先用主题排版变量，不手写 `font: 13px/18px`。
-
-## 4. 层级
-
-| 层 | z-index | 说明 |
-|---|---|---|
-| 壳内浮层（`shell.overlay`） | 30–100 | 不盖弹窗 |
-| 自己的全屏覆盖 | ≤ 1100 | portal 到 body |
-| 官方弹窗/通知 | ~1200 | 永远在你的上面 |
-
-祖先常带 `overflow: hidden`（输入区、会话头、标题区），**`position: fixed` 的弹层必须 portal 到 `document.body`**。
-
-## 5. 主题开关
-
-如果插件提供换肤：
-- 用 `data-my-plugin-theme="glass|solid"` 这类属性切换，而不是替换 token 值；
-- 提供“恢复原生”开关，默认关闭覆盖；
-- 交付说明里写清楚“覆盖了哪些 token/规则”。
-
-## 6. 自检
-
-- [ ] 亮/暗各一张截图；
-- [ ] 切语言后文字不溢出（长德语/俄语）；
-- [ ] 第三方插件带 tab 的卡片没有被拉伸；
-- [ ] 弹层不被裁切、不盖官方弹窗；
-- [ ] 关闭插件后页面与原生视觉一致。
+见 [视觉配方](visual-recipes.md) 的账号/诊断行、设置卡与窄屏示例。验亮暗、长文案、键盘焦点、缩放、其他插件不受影响、停用恢复。

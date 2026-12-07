@@ -1,59 +1,19 @@
-# 最小可装 UI 插件（骨架）
+# 最小可装 DSH UI 插件
 
-> 复制这个目录 → 改成你的包名 → `npm i` → `npm run build` → `dsh plugin add ./`。
-> 它做两件事：输入框右侧一个按钮、设置页一节。删掉不需要的，保留结构与清理。
+这个骨架展示：一个原生主面板与侧栏入口、输入区追加按钮、DSH 设置页一节，以及无业务数据的 Host 健康探针。不开 iframe、不替换任何官方功能；在自己的项目里删掉不需要的席位。
 
-## 目录
+## 复制并验证
 
-```
-.
-├─ package.json              # dsh.bundle + dsh.client 声明（关键）
-├─ cordis.patch.yml          # 配置层：insert 一行
-├─ src/index.js              # Host 半：一条鉴权路由
-├─ src/client/index.ts       # Client 半：两个列表槽注册
-├─ scripts/build-client.mjs  # esbuild → __ModuleLoader__ 产物
-└─ lib/                      # 构建产物（git 忽略）
-```
+1. 把此目录**整体复制到新项目**；不要直接在技能安装目录内运行构建。修改包名、`cordis.patch.yml` 的行 id 与包引用、Client/Host 名称与本例注册 id/路由命名空间。构建脚本从包清单读 ModuleLoader id。
+2. 在副本 `npm install` → `npm run build` → `npm pack --dry-run`；包应含 `src/index.js`（Host 直接加载）、`lib/client.js`（构建生成）和 `cordis.patch.yml`。换成自己的支持范围；`private: true` 防止意外 npm 发布。
+3. 只在临时/开发 profile 测试：用该版本支持的插件安装流程，例如先 `npm pack`，再 `dsh plugin --profile demo add <绝对路径.tgz>`。核对 `dsh --profile demo --dump-config` 与实际配置，再按宿主提示打开/重启目标 GUI。不改日常 profile 来演示骨架。
+4. 看到侧栏 Hello Workbench，对应主区同一 `key`；有会话时有 Hi 入口，设置里有 Hello UI。切回会话再回来、收起侧栏、换亮暗、停用/启用，确认各入口无重复且原生保留。
 
-## 步骤
+## 源码
 
-```sh
-# 1) 改包名：package.json 的 name、cordis.patch.yml 的 name、src/index.js 的 name
-# 2) 装依赖并构建
-npm i
-npm run build          # 产出 lib/index.js（无）+ lib/client.js（有包装）
+- `package.json` 与 `cordis.patch.yml`：bundle、两个入口和组合层。
+- `src/client/index.ts`：把 `sidebar.panellist.id` 和 `main.key` 设成同一个自有标识；Icon 按 owner props 画图，按钮与选中状态由宿主处理。`ctx.slots.inject` 等待声明并带释放。
+- `src/index.js`：示例接口，无需后端的插件可以按当前官方 Client-only 契约简化；任何实际写入和项目资源都要加载 `dsh-plugin-backend` 的授权规则。
+- [构建脚本](scripts/build-client.mjs)：React external 与 ModuleLoader 包装；不直接改 `lib/`。
 
-# 3) 装进 profile
-dsh plugin --profile desktop add ./
-
-# 4) 确认这一层被应用
-dsh --profile desktop --dump-config | grep -A2 "dsh-hello-ui"
-
-# 5) 起界面
-dsh --profile desktop
-```
-
-## 你应该看到
-
-1. 输入框右侧多一个 “Hi” 按钮（有会话时才出现——`conversation.input.right` 是 `session` 作用域）；
-2. 设置页多一节 “Hello UI”；
-3. 点按钮触发 `dsh-hello-ui:pressed` 事件（控制台可监听）；
-4. 停用插件后两者消失，官方界面完整回来。
-
-## 改造成你的插件
-
-| 想加什么 | 改哪里 | 用哪个槽 |
-|---|---|---|
-| 侧栏入口 | `src/client/index.ts` 再加一个 register | `sidebar.panellist` |
-| 主区面板 | 同上 + `main`（key 与入口 id 一致） | `main`（键控） |
-| 消息尾部贡献 | 同上 | `conversation.chat.turnTail` |
-| 设置项 | 改现有 section 组件 | `settings.section` |
-| 后端数据 | `src/index.js` 加路由或 typert | 见 `dsh-plugin-backend` skill |
-
-## 自检
-
-- [ ] `node -e "…startsWith('window.__ModuleLoader__.load')"` 通过（build 脚本已内置）
-- [ ] `dsh --dump-config` 里能看到自己这一层
-- [ ] 没会话时不崩（`session` 槽在无会话时不会挂载，这是正常的）
-- [ ] 重复启停 3 次，按钮不重复
-- [ ] 暗色下按钮可见（用的是 `--dsw-alias-*`）
+进一步接设置、诊断和搜索见 [配方](../../reference/recipes.md)；需要 iframe 或沉浸时见 [工作台集成](../../reference/workbench-integration.md)。

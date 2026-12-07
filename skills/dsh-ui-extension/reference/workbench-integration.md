@@ -1,21 +1,38 @@
-# 原生 UI、自有工作台与外部嵌入
+# 原生 UI、嵌入工作台、沉浸模式与外部嵌入
 
-> ✅ `client/Slots listSubTree {root:'shell.overlay'}` 在当前实例显示 list/root；具体版本和占位者始终重新查询。源码仓库可选案例见 `docs/CASE-native-chat.md`；单独安装时不依赖该文件。
+> ✅ `client/Slots listSubTree` 的 `main`、`sidebar.panellist`、`shell.overlay`、`sidebar` 与 `client/Service listService {service:"layout"}`（2026-12-07）。OpenFilm 参考是 No996 Studio `src/studio/studio-entry.js:84–164, 227–265`、`src/studio/studio-navigation.mjs:72–73`、`src/studio/studio-panel.mjs:259`；不是 DSH 自带的 embedded/focus 开关。
 
-## 三种不同的需求
+## 1. 三种接入，不要混为一谈
 
-1. **增强 DSH 原生页面**：先查公开 slot、scope、kind、owner 和现有占位；用自己的 id/key 添加，重复官方 id/key 可能遮蔽已有功能。
-2. **DSH 内嵌入自己的工作台**：先决定 `main` 的切换/卸载语义是否足够；只有需要切页常驻时才考虑 `shell.overlay` 管理独立面板。组件卸载时释放监听和资源，明确关闭、焦点归还、显示恢复与窄屏行为。
-3. **把 DSH 页面嵌入外壳**：先检查当前部署的认证、CSP/frame-ancestors、来源与 cookie 行为，再做真实环境验证；不能假设同源代理或 URL 参数必然可行。
+| 目标 | 首选 | 谁负责导航 |
+|---|---|---|
+| 增强 DSH 原生区 | 在公开 slot 追加；读 `scope`、owner、`occupants` | DSH |
+| 在 DSH 里打开你的工作台（可 native，可 iframe） | `sidebar.panellist` / `main` 同标识，默认普通面板 | DSH 负责跨区域；插件负责区内 |
+| 把整套 DSH 嵌入外部 iframe / WebView | 先论证目标部署允许；实测认证、`frame-ancestors`、来源、Cookie 和自定义协议 | 外壳与 DSH 约定，不是插件 slot |
 
-## iframe 与会话
+外部嵌入当前无通用可用保证；部署不支持就保留独立打开，不关闭宿主安全校验。未在目标部署试过就标待验。
 
-工作台 iframe 的 bootstrap 由 Host 控制，精确校验 URL、协议、来源和权限；`postMessage` 检查 origin、source、消息类型及参数，避免泄漏凭据。iframe 和 UI 隐藏都不是安全边界。聊天 UI 通过明确的 RPC/HTTP/SSE 契约访问 Host，Host 再使用原生会话或 ACP；用户身份、项目和会话归属均在 Host 验证。
+## 2. 什么时候要嵌入与沉浸
 
-消息流断线、重复、取消、审批不可用时提示清楚，不能为了重连静默重复发送 prompt。长连接、定时器、消息监听、iframe 等需可清理。不要把 DOM 覆盖层当鉴权层。
+| 状态 | 展示 | 恢复要求 |
+|---|---|---|
+| 嵌入（默认） | 面板占主区，保留宿主侧栏/设置；区内前进后退只留一套。窄窗由宿主决定 rail/drawer | 切原生面板不变更会话；子页未 ready 也能访问原生 |
+| 沉浸（用户显式开启） | 插件视图填充可用内容区；Electron 标题栏、OS 拖动区、窗口按钮仍由宿主管 | 始终可退出（可见按钮、键盘、启动失败兜底）；恢复进入前的焦点和侧栏状态，不强制打开原先关闭的侧栏 |
+| 隐藏 / 停止 | 隐藏可保留编辑状态；节省资源选卸载；停止宿主服务需单独语义 | 不把隐藏当作资源释放；明确草稿策略，停止时清掉连接和定时器 |
 
-## 生效和验收
+**面板选择、呈现模式、后台策略是三份不同的状态**，不要通过 CSS 可见性推断业务状态。父/子之间指定唯一导航 owner；首帧按预期容器渲染，避免 iframe 自带导航闪现后才交给外壳。失联时保留「切回嵌入」与 Host 诊断，而不是把用户困在黑屏。
 
-客户端改动先构建，再刷新目标页面；只有确认同一 DSH checkout 的 `pnpm run dev:web` watcher 正在重建相关 client bundle 时，才声称 HMR 可用。其他改动按实际部署构建、重载或遵循管理器 `nextStep`。不要通过启动另一个服务器冒充当前 GUI 已更新。
+## 3. 逐级加复杂度
 
-覆盖开关→恢复、切会话、面板重入、亮暗色、窄屏、键盘焦点、iframe 来源失败与退出清理。GUI 未验证就记录待验。
+1. `main` 足够：直接渲染组件/iframe，注册同 ID 的 `sidebar.panellist`。`layout.selectPanel` 用已注册 key；选择面板不改变当前 Session。
+2. 确实需要切区保持 iframe 草稿/位置：在 `main` 放占位，按选择状态让 `shell.overlay` 的单一实例跟随占位矩形；隐藏时不能截事件或参与 Tab 顺序。订阅 resize/scroll 等实际变化，在隐藏或卸载时解绑；只在证据显示必要时考虑轮询。不要每次切换重设 iframe `src`。
+3. 沉浸与浮层根据焦点语义用 dialog/popover/portal；保留系统标题栏间距，测试宿主弹窗、菜单、右栏及 z-order。不要覆写 `root` 或换掉整条 sidebar 来消除双导航。
+4. 给慢启动/失败留容器外退路：只重试启动，不自动重发会话请求；日志入口不依赖已成功挂载的子 frame。
+
+## 4. iframe 和安全边界
+
+启动地址由 Host 给出，按部署校验协议、精确 origin、期望路径/票据用途；优先明确 `targetOrigin`，收消息校验 `origin + source + schema + 当前实例`。opaque/null origin 不是身份凭证，不能作为通用信任豁免。减少 iframe 允许的能力；按文件拖放、下载、剪贴板的实际需求逐项测试。主题不继承时同步少量明确枚举/token。UI 隐藏、iframe、loopback 都不是业务鉴权层。
+
+## 5. 生效与验收
+
+客户端变动先构建，再刷新目标页面；只有确认与现有 GUI 同一 checkout 的 watcher 确实重建并推送相关 bundle，才承诺 HMR。Host 和上游壳分别按实际构建/重载矩阵处理，不启动另一个服务冒充当前 GUI。验「嵌入→沉浸→退出→换面板→回来」、窄屏/缩放/系统标题栏、跨主题、焦点/Esc、iframe 失败和恢复、保活/卸载以及不打断原生会话。未验目标桌面就记录待验。

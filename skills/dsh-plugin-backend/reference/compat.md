@@ -1,92 +1,33 @@
-# 版本兼容、生效与回退（后端）
+# Host 版本差异、公用契约与发版闸门
 
-> Host 侧比 UI 侧稳定，但“服务签名、清单字段、配置投影”仍会变。
-> 原则：**能力探测优先于版本判断；可回退优先于兼容分支。**
+## 当前版本对照：CLI 0.2.2-rc.5，Host 采集 2026-12-07
 
-## 1. 生效矩阵
+`dsh --version` 只证明 CLI 版本；记录当前运行 Host/profile 的检查结果。下面的「公用优先」是推荐实现，不表示永久兼容。旧版证据来自仓库记录的 0.2.1-rc.2 源码及 0.2.2-rc.3 inspect，未重跑旧二进制。未证实签名变化不标「新版才有」。
 
-| 改了 | 要做什么 | 判据 |
-|---|---|---|
-| Host 源码（ESM） | `touch` 被 import 的模块 → 重载插件 → 刷新 | 新日志/新行为出现 |
-| 被引入的模块 | 同样要 `touch` | 只改入口没用 |
-| `cordis.patch.yml` | `dsh plugin add` 重新应用，或重启 Host | `--dump-config` 里那层变了 |
-| 客户端源码 | 重新 build → 刷新 | `lib/client.js` mtime 变了 |
-| `Config` schema | 重载 Host | `config` inspect 里字段变了 |
-| 依赖升级 | `dsh plugin add <pkg>@x` | `package.json` + 行都在 |
-
-**重载不是“日志有 host-start”**：看 `startedAt`/pid 是否变化，或你的 effect 清理是否真的跑过。
-
-## 2. `engines.dsh`
-
-```json
-"engines": { "dsh": ">=0.2.0-rc.1 <0.3.0-0" }
-```
-
-- 安装与 profile 启动都会检查；
-- 没有 `engines.dsh` 时回退检查 `@deepseek-ai/dsh*` 的 peer 范围；
-- **不要写 `*`**，那等于没有闸门。
-
-## 3. 能力探测模板
-
-```js
-/** 可选服务 + 方法存在性，两者都满足才用。 */
-export function optional(ctx, key, method) {
-  const service = ctx.get?.(key)
-  return service && typeof service[method] === 'function' ? service : undefined
-}
-
-/** 需要“等就绪”而不是“现在没有”。 */
-export function whenReady(ctx, deps, callback) {
-  ctx.inject(deps, (c) => callback(c))
-}
-```
-
-```js
-export function apply(ctx) {
-  const typert = optional(ctx, 'typert', 'register')
-  if (typert === undefined) {
-    ctx.logger?.warn?.('my-plugin: typert missing, RPC disabled')
-  } else {
-    ctx.effect(() => typert.register(CONTRIBUTION), 'my-plugin: typert')
-  }
-}
-```
-
-## 4. 已知版本差异（后端）
-
-| 能力 | 0.2.1-rc.2 | 0.2.2-rc.3 | 处理 |
+| 契约 | 旧版证据 | rc.5 现查结果 | 选型 |
 |---|---|---|---|
-| 客户端槽基数 | single/list/keyed/chain | 增加 `hoc` | 只影响 UI 半 |
-| `settings.section.icon` | 不存在 | 存在 | 注册前探测 |
-| `contextMenu.*` | 不存在 | 存在 | 同上 |
-| `webServer.register` 返回 disposer | 是 | 是 | 稳定 |
-| `connection.requestRejection` | 是 | 是 | 稳定 |
-| typert 客户端调用 | 观察到 | 观察到 | 用 client inspect 确认 |
+| `webServer.register` + disposer，`connection.requestRejection` | rc.2 源码 / rc.3 记录 | 仍可精查；URL 路由重名拒绝 | **公用优先**：命名独立路由 + 认证 + effect。涉及 Peer/资源仍另查。 |
+| `connection.admit`、`connection.fetch` / `.rpc` | `admit` 有旧版源码证据；后两项没有本轮旧版对照 | admission 精确返回 `{peer}` 或 `{rejection}`；本机目录也暴露 Fetch/RPC | 不假设载体跨版本共有；新载体放可选 adapter，核心业务逻辑不依赖它。 |
+| Config 与 `settings.configure` | 旧源码记录有自动表单策略 | 现查为每实例策略，返回 disposer；`describe/update/replace/mutate` 带校验/修订契约；更新事件为失效通知 | **公用优先**：能投影就用自动表单；新增表单动作时核对 revision、脱敏与真实 schema。 |
+| `sessionController` 原生会话 | rc.3 记录有 `create/prompt/follow/cancel/modelCatalog/projections` | 同名可查，但看精确参数和帧类型，当前 `follow` 输入没有裸 `cursor` | **核心业务不耦合 wire**：只在 adapter 使用差异字段；必要能力缺失则停用该入口，不切换会话/模型来伪装兼容。 |
+| `typert.register` vs 浏览器 Remote | 旧样例观察过 Host 注册；rc.3 未列出 Client `remote` | Host 注册可查，有 `schemas`、`model`、`invocations` 和异步 disposer；目标 GUI 精查 `remote` 返回未 catalogued | **不能把 Host 成功当 Client 已可用**。先打通真实两端；未核实就选已验证路由，不依赖历史 `$mount`。 |
+| 日志能力与私有诊断 | 无可比对的旧公共日志目录证据 | `logger` 未被当前 Host inspect catalog 列为 Service | 不写死内部日志/诊断路径或符号，适配已核实 sink，统一插件事件字段。见[日志与排障](diagnostics.md)。 |
 
-## 5. 升级后的固定动作
+证据：`host/Service listService` 精查 `webServer`、`connection`、`sessionController`、`settings`、`typert`、`logger`；`host/Event listEvents` 精查 `settings/document-updated`；`client/Service listService` 精查 `remote`。**已核实**意为契约或源码证据；**观察**不能支撑生产依赖；**待验证**要写清如何复现。
 
-```text
-1) dsh --version
-2) host/Service inspect 对比你用的服务签名（尤其是参数顺序）
-3) host/Config inspect 看自己的行是否仍被正确投影
-4) 重载 → 看诊断日志有没有 unsupported-host / register-failed
-5) 跑测试（假宿主）
-6) 真机：健康接口、前端数据、停用恢复
-7) 更新 COMPAT.md
-```
+## 如何避免把版本差异扩散到业务层
 
-## 6. 回退策略
+1. 在目标支持范围的最低版本和当前版本分别检查服务、方法参数、Config 与权限；只在证据相交处选默认通路。Bus/路由/模型等不是所有 profile 都一定有。
+2. `ctx.get()` 和方法存在性只是第一关；参照实际签名、测试请求/返回与错误语义，再启用适配器。把适配器集中在 Host 边界，不在 UI/业务层撒版本条件。缺可选能力时日志记一次 `unsupported-host`，无副作用地隐藏或降级入口。
+3. 不存在等价回退时，不私接内部 API、补造签名或放松鉴权。确需新能力时提高 `engines.dsh` 最低版本并验证安装拒绝。预发布范围和上界按实际覆盖测试决定，别复制宽泛骨架范围；不要常态使用版本豁免。
+4. 验证两个主路径：旧宿主的共用通路；新宿主的共用通路及显式开启的可选路径。至少加缺服务、同名不同语义、错误归属、卸载重载四类 mock；真实版本的证据另记。
 
-| 情况 | 回退 |
-|---|---|
-| 新服务不存在 | 关闭该功能，日志一条 `unsupported-host`，其余功能照常 |
-| 签名变了 | 按方法存在性分支；不要 `try/catch` 吞掉所有错误 |
-| 存储 schema 变了 | 升 version + 迁移；失败保留旧数据 |
-| 插件整体不可用 | 用户 `dsh plugin remove`，或 patch 里 `disabled: true`；确认官方行未被你改坏 |
+## 生效与回退
 
-## 7. 不要做
-
-- 不要按版本号写一堆 if/else（优先探测能力）；
-- 不要用 `try/catch {}` 静默吞掉注册失败；
-- 不要在运行时动态改 `package.json`/patch 文件（用户配置归用户）；
-- 不要把“在我机器上能跑”当兼容性结论。
+| 改动 | 做法 | 证据 |
+|---|---|---|
+| Host 代码/Config | 按安装方式重载；缓存未更新或返回 `restart-required` 时保存工作后完整重启 | 已加载路径、版本、启动/清理日志、Config inspect 和真实行为 |
+| Client 代码 | 构建后刷新原 GUI；只在确证 watcher 重建时依赖 HMR | 验实际加载的 bundle 和交互，不只看 mtime |
+| patch / 依赖升级 | 应用实际组合层，按需要重新安装/重启 | `--dump-config`、profile 的真实包来源与 Loader entry |
+| 插件自有存储 | 迁移要有备份/幂等、失败保留旧数据 | 临时目录验失败恢复；不手改 DSH 原生工件 |
+| 插件不可用 | 用户可禁用或退回已验证版本 | 官方界面恢复，业务凭据、项目与历史不被动迁移 |

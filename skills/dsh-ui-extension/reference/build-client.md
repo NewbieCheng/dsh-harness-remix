@@ -9,8 +9,9 @@
 {
   "name": "my-plugin",
   "type": "module",
-  "main": "lib/index.js",
-  "exports": { ".": "./lib/index.js", "./client": "./lib/client.js" },
+  "main": "src/index.js",
+  "exports": { ".": "./src/index.js", "./client": "./lib/client.js" },
+  "files": ["src/index.js", "lib", "cordis.patch.yml"],
   "engines": { "dsh": ">=0.2.0-rc.1 <0.3.0-0" },
   "dsh": {
     "manifestVersion": 1,
@@ -117,9 +118,11 @@ node -e "const s=require('fs').readFileSync('lib/client.js','utf8'); if(!s.start
 ```
 
 ```sh
-pnpm build            # 产出 lib/index.js + lib/client.js
-dsh plugin --profile desktop add ./      # 或 npm 发布后 add <pkg>
-dsh --profile desktop --dump-config      # 应看到 "# == my-plugin" 一层
+npm run build                           # 产出 lib/client.js，Host 源码按 manifest 加载
+npm pack --dry-run                      # 检查 Host、Client 和 patch 都进入包
+npm pack                                # 只生成本机 tgz，不发布
+dsh plugin --profile demo add <绝对路径.tgz>
+dsh --profile demo --dump-config         # 确认本次目标 profile 的组合层
 ```
 
 ## 7. 生效路径
@@ -127,7 +130,7 @@ dsh --profile desktop --dump-config      # 应看到 "# == my-plugin" 一层
 | 改了 | 要做什么 |
 |---|---|
 | client 源码 | 构建 → 刷新；只有同一 checkout 的对应 watcher 已确认运行且重建时才可依赖 HMR |
-| host 源码（ESM，无 build） | Host 重载 → 刷新；被 import 的模块先 `touch` |
+| host 源码（ESM，无 build） | 按部署重载；缓存未更新时保存工作后完整重启，再验原 GUI |
 | `cordis.patch.yml` | 重新 `dsh plugin add` 或重启 Host |
 | 只改 CSS 文件 | 若走运行时注入，保存+刷新；若打进 bundle，重新 build |
 
