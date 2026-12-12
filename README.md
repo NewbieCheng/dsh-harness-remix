@@ -1,4 +1,6 @@
-# DSH Harness Remix · DeepSeek Harness 插件开发规范
+# DSH Plugin Dev Skills · DeepSeek Harness 插件开发技能
+
+[GitHub 仓库](https://github.com/NewbieCheng/dsh-plugin-dev-skills) · 后端、前端与工程实践
 
 > 两套可直接安装的 DSH skill：**改界面** 和 **写后端**。
 > 不绑定具体插件；给任何在 DSH 上做扩展的人或 AI 用。
@@ -15,19 +17,13 @@
 
 两者共享一份 `shared/`（inspect 用法、冲突矩阵、验收），由脚本生成到各自 `reference/shared/`，保证单独安装也自足。
 
-## 为什么重写（v1 → v2）
+## 让 AI 从一条完整的用户操作开始
 
-v1 的两份 SKILL.md 心法不错，但事实层建立在旧快照上：
+1. [后端复用指南](skills/dsh-plugin-backend/reference/runtime-first.md)：确认谁能对哪个资源做什么。原生会话、工具调用、技能和存储优先交给 DSH；插件只写业务差异。
+2. [前端交互指南](skills/dsh-ui-extension/reference/interaction-flow.md)：找公开插槽和状态来源，分离选择、导航与提交，处理异步串会话、布局跳动、重复挂载和白屏。
+3. [集中验收与交接模板](shared/acceptance.md)：用假宿主复现失败路径，按范围确认构建、加载与实际交互，不把文件写入当成功上线。
 
-| 问题 | 证据 | v2 做法 |
-|---|---|---|
-| 只装了 SKILL.md，`reference/` 全是死链 | 安装器只 `copyFileSync` | 安装器递归复制整目录 |
-| 手写插槽总数 | 历史目录与 live 拓扑不一致 | 生成器从 live inspect 产出全表 |
-| 把单占槽标成“多” | `conversation.input.model` 等实为 single，注册即抛错 | 表里带 `类型/替换风险`，规则写死 |
-| 把 Factory 当槽 | `conversation.content`/`user.text`/`approval.card` | 生成表单列 Factory，禁止注册 |
-| 用哈希类名做选择器 | 构建是 `[hash]_[local]` | 改用 `data-*` / `[class*="_local"]` / 结构指纹 |
-| 缺清单层 | 无 `dsh.bundle`/`profile`/`engines` | 新增 `manifest.md` |
-| 缺 typert / storageDomain / settings | 只有 HTTP 路由 | 各补一篇 + 骨架 |
+示例请求：`用 dsh-plugin-backend 和 dsh-ui-extension 为创作工作台增加会话级选择器。先列出能直接复用的运行时契约；切换不得新建会话或触发发送。用延迟回包、取消和重复挂载验证。`
 
 ## 安装
 

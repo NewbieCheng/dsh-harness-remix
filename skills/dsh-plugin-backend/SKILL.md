@@ -1,11 +1,17 @@
 ---
 name: dsh-plugin-backend
-description: 为 DeepSeek Harness（DSH）开发 Host/Cordis 插件，设计 bundle/profile、依赖和生命周期、插件设置与存储、认证授权、Web/RPC/SSE、原生会话、ACP 和 Agent 预设。用于给 DSH 工作台接业务能力、共享 UI/工具动作、启动嵌入服务、或构建可安装插件包。
+description: 开发、重构或排查 DeepSeek Harness（DSH）Host/Cordis 插件。用于创作工作台、原生对话与断线续接、Agent 预设、动态工具与 Skill Provider、权限审批、存储、Web/RPC/SSE、ACP、bundle/profile 与停用清理。先复用宿主契约，再实现业务动作；界面配合 dsh-ui-extension。
 ---
 
 # DSH 插件后端
 
 先用 `cordis_inspect_list` 发现当前 provider，再查目标 Host 的 Service、Event、Config 与工具契约。无证据不猜服务名、参数、事件或远程权限。前端落座加载 `dsh-ui-extension`；这里决定状态、授权和生命周期。
+
+## 先决定哪些代码不用写
+
+- 从用户动作出发，写清「哪个主体，对哪个资源，改变什么，以哪个事件为准」。只做 UI 就不加 Host；跨端共享一个业务动作，不维护双份状态或备用会话引擎。
+- 创作工作台、动态能力或工具选错：先读[原生复用与工具策略](reference/runtime-first.md)。普通对话由 DSH 管，插件管项目归属；用户选择、模型阶段、批量作业和授权分开。不要把某个项目的模式名、工具名前缀或目录规则当 DSH 标准。
+- 只支持当前宿主时，不预建旧版适配。删除分支前核实调用点和实际版本范围，不删除用户历史或配置。缺必要契约就明确停用该能力。
 
 ## 按任务读参考
 

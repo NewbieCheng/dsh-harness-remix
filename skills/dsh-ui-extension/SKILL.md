@@ -1,11 +1,17 @@
 ---
 name: dsh-ui-extension
-description: 为 DeepSeek Harness（DSH）开发或改造 Web/桌面 Client 插件。用于定位元素与插槽、调整左侧工作区/搜索/区切换、增加按钮或主面板、做嵌入和沉浸工作台、扩展 DSH 设置和插件详情、定制主题或把 DSH 接入外部 WebView。
+description: 设计、开发或排查 DeepSeek Harness（DSH）Web/桌面 Client 插件（原 dsh-ui-remix）。用于创作工作台、侧栏与搜索、输入框按钮、模式切换、会话状态同步、嵌入式 iframe、空白页、布局跳动、主题、设置与插件详情。优先复用公开槽位、选择器和导航；Host 动作配合 dsh-plugin-backend。
 ---
 
 # DSH UI 扩展
 
 先用 `cordis_inspect_list` 发现 provider，再查目标 GUI 的 `client/Slots`、必要的 Client Service 和 Theme；CLI 版本与 live profile 分别记。只读 inspect 不是业务 API；快照、源码案例和真机交互证据不能互相代替。
+
+## 先画用户操作，再选组件
+
+- 确认目标在 DSH 原生页、插件面板还是子应用。区分「切换视图」「选择会话」「提交操作」；一个按钮只做它承诺的事。不要为刷新 UI 创建会话、重挂 iframe 或改写历史。
+- 模式按钮、创作工作台、跨会话晚回包、启动白屏：先读[交互与状态配方](reference/interaction-flow.md)。优先复用当前槽提供的状态选择器，插件只保留草稿、焦点和未确认交互；业务真值归 Host。
+- 先按需查目标子树，位置不明或涉及替换再查全树。没有合适槽就优先自有入口，不默认扫描、遮盖或搬运原生节点。
 
 ## 选扩展方式
 
@@ -27,7 +33,7 @@ description: 为 DeepSeek Harness（DSH）开发或改造 Web/桌面 Client 插�
 
 ## 从零开工
 
-1. 用 `Slots.listSubTree` 看全树；用 `{root:"实际槽"}` 查 `selected` 中的 kind、scope、owner props、occupants、key domain。`root` scope 不代表始终被渲染；owner 没挂载，子槽就不在。对照 [inspect 用法](reference/shared/inspect-usage.md) 与 [冲突矩阵](reference/shared/conflict-matrix.md)。
+1. 用 `Slots.listSubTree` 定位；用 `{root:"实际槽"}` 查 `selected` 中的 kind、scope、owner props、occupants、key domain。`root` scope 不代表始终被渲染；owner 没挂载，子槽就不在。对照 [inspect 用法](reference/shared/inspect-usage.md) 与 [冲突矩阵](reference/shared/conflict-matrix.md)。
 2. 正式插件从 [Client 骨架](assets/skeleton/README.md) 起步，换唯一包名/标识，使用 [静态 Client 构建](reference/build-client.md)。动态包仅在目标宿主实际可用时采用，按其 Builtin/Guard 约束写，别把动态样式机制当静态服务。
 3. 第一轮只加一个面板或按钮。组件使用宿主公开 props，依赖在注册的 `inject` 注入；注册用 `ctx.slots.inject` 等声明，返回 disposer。面板的导航 `id` 与主区 `key` 一致。按实际需要再加样式、设置与 Host 通道。
 4. 静态 Client 改完构建并刷新原 GUI；只有相关 watcher 已确认重建才依赖 HMR；重启/安装按 [兼容矩阵](reference/compat.md)。
